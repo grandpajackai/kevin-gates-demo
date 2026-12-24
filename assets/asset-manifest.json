@@ -1,0 +1,726 @@
+{
+  "project": "Kevin Gates × Bread Winners' Association — The House on the Stomach",
+  "version": "1.0.0",
+  "generated_at": "2026-12-24",
+  "standards": {
+    "visual_style": "35mm anamorphic filmed cinema, South Baton Rouge blue hour & dawn, live oaks & Spanish moss, warm tungsten",
+    "loop_policy": "strictly forward-only seamless xfade loops (ZERO ping-pong or reverse playback)",
+    "transition_policy": "frame-matched first/last keyframe cutscenes for paired double-buffered playback with zero black frames",
+    "signage_verified": [
+      "BWA SUPPLY",
+      "BRASI TAPES",
+      "THE RITUAL"
+    ],
+    "all_assets_visually_inspected": true
+  },
+  "scenes": {
+    "tattoo-opening": {
+      "role": "Hero arrival beat 1 — artistic macro close-up of the childhood house tattoo with glowing amber porch window",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1569879,
+        "mb": 1.5,
+        "path": "assets/desktop/plates/tattoo-opening.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1403207,
+        "mb": 1.34,
+        "path": "assets/mobile/plates/tattoo-opening.png",
+        "aspect_ratio": "9:16"
+      },
+      "next_cutscene_desktop": "assets/desktop/clips/cutscene-tattoo-to-exterior.mp4"
+    },
+    "exterior-arrival": {
+      "role": "Hero arrival beat 2 — South Baton Rouge clapboard house at blue hour under moss-draped live oaks with idling black SUV",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1794835,
+        "mb": 1.71,
+        "path": "assets/desktop/plates/exterior-arrival.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1650936,
+        "mb": 1.57,
+        "path": "assets/mobile/plates/exterior-arrival.png",
+        "aspect_ratio": "9:16"
+      },
+      "next_cutscene_desktop": "assets/desktop/clips/cutscene-arrival-to-hub.mp4",
+      "next_cutscene_mobile": "assets/mobile/clips/cutscene-arrival-to-hub.mp4"
+    },
+    "hallway-hub": {
+      "role": "Central navigation hub — heart-pine hallway with three legibly signed doorways (BWA SUPPLY, BRASI TAPES, THE RITUAL)",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1738961,
+        "mb": 1.66,
+        "path": "assets/desktop/plates/hallway-hub.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1714242,
+        "mb": 1.63,
+        "path": "assets/mobile/plates/hallway-hub.png",
+        "aspect_ratio": "9:16"
+      },
+      "desktop_idle": {
+        "width": 1280,
+        "height": 720,
+        "codec": "h264",
+        "fps": "24/1",
+        "duration_s": 5.67,
+        "bytes": 810149,
+        "mb": 0.77,
+        "path": "assets/desktop/clips/idle-hallway-hub.mp4",
+        "aspect_ratio": "16:9",
+        "loop_mode": "forward-only-xfade"
+      },
+      "mobile_idle": {
+        "width": 720,
+        "height": 1280,
+        "codec": "h264",
+        "fps": "24/1",
+        "duration_s": 3.29,
+        "bytes": 760246,
+        "mb": 0.73,
+        "path": "assets/mobile/clips/idle-hallway-hub.mp4",
+        "aspect_ratio": "9:16",
+        "loop_mode": "forward-only-xfade"
+      },
+      "doorway_hotspots": {
+        "desktop": {
+          "bwa-supply": {
+            "label": "BWA SUPPLY",
+            "x": 0.08,
+            "y": 0.01,
+            "w": 0.21,
+            "h": 0.96,
+            "sign_center": [
+              0.18,
+              0.14
+            ],
+            "cutscene": "assets/desktop/clips/cutscene-hub-to-bwa-supply.mp4"
+          },
+          "brasi-tapes": {
+            "label": "BRASI TAPES",
+            "x": 0.48,
+            "y": 0.27,
+            "w": 0.125,
+            "h": 0.42,
+            "sign_center": [
+              0.545,
+              0.44
+            ],
+            "cutscene": "assets/desktop/clips/cutscene-hub-to-brasi-tapes.mp4"
+          },
+          "the-ritual": {
+            "label": "THE RITUAL",
+            "x": 0.72,
+            "y": 0.02,
+            "w": 0.27,
+            "h": 0.96,
+            "sign_center": [
+              0.93,
+              0.41
+            ],
+            "cutscene": "assets/desktop/clips/cutscene-hub-to-the-ritual.mp4"
+          }
+        },
+        "mobile": {
+          "bwa-supply": {
+            "label": "BWA SUPPLY",
+            "x": 0.07,
+            "y": 0.05,
+            "w": 0.26,
+            "h": 0.88,
+            "sign_center": [
+              0.2,
+              0.19
+            ]
+          },
+          "brasi-tapes": {
+            "label": "BRASI TAPES",
+            "x": 0.4,
+            "y": 0.27,
+            "w": 0.22,
+            "h": 0.34,
+            "sign_center": [
+              0.51,
+              0.39
+            ]
+          },
+          "the-ritual": {
+            "label": "THE RITUAL",
+            "x": 0.74,
+            "y": 0.04,
+            "w": 0.26,
+            "h": 0.88,
+            "sign_center": [
+              0.93,
+              0.37
+            ]
+          }
+        }
+      }
+    },
+    "room-bwa-supply": {
+      "role": "Room 1 — BWA SUPPLY (Merch parlor with completely empty brushed-brass rolling garment rack for interactive garment overlays)",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1474156,
+        "mb": 1.41,
+        "path": "assets/desktop/plates/room-bwa-supply.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1542627,
+        "mb": 1.47,
+        "path": "assets/mobile/plates/room-bwa-supply.png",
+        "aspect_ratio": "9:16"
+      },
+      "desktop_idle": {
+        "width": 1280,
+        "height": 720,
+        "codec": "h264",
+        "fps": "24/1",
+        "duration_s": 5.25,
+        "bytes": 1312160,
+        "mb": 1.25,
+        "path": "assets/desktop/clips/idle-bwa-supply.mp4",
+        "aspect_ratio": "16:9",
+        "loop_mode": "forward-only-xfade"
+      },
+      "interactive_zones": {
+        "desktop": {
+          "garment_rail": {
+            "x": 0.34,
+            "y": 0.23,
+            "w": 0.35,
+            "h": 0.65,
+            "rail_bar_y": 0.265,
+            "hangers": 7
+          },
+          "wall_plaque": {
+            "x": 0.08,
+            "y": 0.31,
+            "w": 0.12,
+            "h": 0.17
+          }
+        },
+        "mobile": {
+          "garment_rail": {
+            "x": 0.24,
+            "y": 0.33,
+            "w": 0.56,
+            "h": 0.46,
+            "rail_bar_y": 0.355,
+            "hangers": 7
+          }
+        }
+      }
+    },
+    "room-brasi-tapes": {
+      "role": "Room 2 — BRASI TAPES (Analog listening sanctuary & tape archive with clean foreground for interactive crate-digging overlay)",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1290841,
+        "mb": 1.23,
+        "path": "assets/desktop/plates/room-brasi-tapes.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1043487,
+        "mb": 1,
+        "path": "assets/mobile/plates/room-brasi-tapes.png",
+        "aspect_ratio": "9:16"
+      },
+      "desktop_idle": {
+        "width": 1280,
+        "height": 720,
+        "codec": "h264",
+        "fps": "24/1",
+        "duration_s": 5.25,
+        "bytes": 963266,
+        "mb": 0.92,
+        "path": "assets/desktop/clips/idle-brasi-tapes.mp4",
+        "aspect_ratio": "16:9",
+        "loop_mode": "forward-only-xfade"
+      },
+      "interactive_zones": {
+        "desktop": {
+          "crate_foreground": {
+            "x": 0.28,
+            "y": 0.7,
+            "w": 0.48,
+            "h": 0.28
+          },
+          "reel_to_reel_deck": {
+            "x": 0.34,
+            "y": 0.4,
+            "w": 0.13,
+            "h": 0.2
+          },
+          "cassette_deck": {
+            "x": 0.49,
+            "y": 0.48,
+            "w": 0.11,
+            "h": 0.12
+          },
+          "turntable": {
+            "x": 0.61,
+            "y": 0.51,
+            "w": 0.15,
+            "h": 0.1
+          },
+          "crt_monitor": {
+            "x": 0.79,
+            "y": 0.31,
+            "w": 0.11,
+            "h": 0.15
+          }
+        },
+        "mobile": {
+          "crate_foreground": {
+            "x": 0.12,
+            "y": 0.6,
+            "w": 0.76,
+            "h": 0.35
+          },
+          "audio_console": {
+            "x": 0.31,
+            "y": 0.36,
+            "w": 0.53,
+            "h": 0.21
+          }
+        }
+      }
+    },
+    "room-the-ritual": {
+      "role": "Room 3 — THE RITUAL (Dawn training, coffee/wellness & reflection sunroom with heavy bag, yoga mat, steaming coffee, open journal, and studio mic)",
+      "desktop_plate": {
+        "width": 1280,
+        "height": 720,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1898421,
+        "mb": 1.81,
+        "path": "assets/desktop/plates/room-the-ritual.png",
+        "aspect_ratio": "16:9"
+      },
+      "mobile_plate": {
+        "width": 720,
+        "height": 1280,
+        "codec": "png",
+        "fps": "25/1",
+        "duration_s": null,
+        "bytes": 1855441,
+        "mb": 1.77,
+        "path": "assets/mobile/plates/room-the-ritual.png",
+        "aspect_ratio": "9:16"
+      },
+      "desktop_idle": {
+        "width": 1280,
+        "height": 720,
+        "codec": "h264",
+        "fps": "24/1",
+        "duration_s": 5.25,
+        "bytes": 1166761,
+        "mb": 1.11,
+        "path": "assets/desktop/clips/idle-the-ritual.mp4",
+        "aspect_ratio": "16:9",
+        "loop_mode": "forward-only-xfade"
+      },
+      "interactive_zones": {
+        "desktop": {
+          "heavy_bag": {
+            "x": 0.13,
+            "y": 0.12,
+            "w": 0.12,
+            "h": 0.58
+          },
+          "yoga_mat": {
+            "x": 0.22,
+            "y": 0.76,
+            "w": 0.42,
+            "h": 0.16
+          },
+          "coffee_mug": {
+            "x": 0.66,
+            "y": 0.62,
+            "w": 0.06,
+            "h": 0.1
+          },
+          "journal": {
+            "x": 0.74,
+            "y": 0.67,
+            "w": 0.14,
+            "h": 0.08
+          },
+          "studio_mic": {
+            "x": 0.86,
+            "y": 0.24,
+            "w": 0.12,
+            "h": 0.72
+          }
+        },
+        "mobile": {
+          "heavy_bag": {
+            "x": 0.03,
+            "y": 0.14,
+            "w": 0.21,
+            "h": 0.41
+          },
+          "yoga_mat": {
+            "x": 0.02,
+            "y": 0.63,
+            "w": 0.55,
+            "h": 0.23
+          },
+          "coffee_mug": {
+            "x": 0.64,
+            "y": 0.54,
+            "w": 0.1,
+            "h": 0.07
+          },
+          "journal": {
+            "x": 0.75,
+            "y": 0.58,
+            "w": 0.23,
+            "h": 0.06
+          },
+          "studio_mic": {
+            "x": 0.88,
+            "y": 0.29,
+            "w": 0.12,
+            "h": 0.42
+          }
+        }
+      }
+    }
+  },
+  "inventory": {
+    "plates": {
+      "desktop": {
+        "exterior-arrival": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1794835,
+          "mb": 1.71,
+          "path": "assets/desktop/plates/exterior-arrival.png",
+          "aspect_ratio": "16:9"
+        },
+        "hallway-hub": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1738961,
+          "mb": 1.66,
+          "path": "assets/desktop/plates/hallway-hub.png",
+          "aspect_ratio": "16:9"
+        },
+        "room-brasi-tapes": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1290841,
+          "mb": 1.23,
+          "path": "assets/desktop/plates/room-brasi-tapes.png",
+          "aspect_ratio": "16:9"
+        },
+        "room-bwa-supply": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1474156,
+          "mb": 1.41,
+          "path": "assets/desktop/plates/room-bwa-supply.png",
+          "aspect_ratio": "16:9"
+        },
+        "room-the-ritual": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1898421,
+          "mb": 1.81,
+          "path": "assets/desktop/plates/room-the-ritual.png",
+          "aspect_ratio": "16:9"
+        },
+        "tattoo-opening": {
+          "width": 1280,
+          "height": 720,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1569879,
+          "mb": 1.5,
+          "path": "assets/desktop/plates/tattoo-opening.png",
+          "aspect_ratio": "16:9"
+        }
+      },
+      "mobile": {
+        "exterior-arrival": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1650936,
+          "mb": 1.57,
+          "path": "assets/mobile/plates/exterior-arrival.png",
+          "aspect_ratio": "9:16"
+        },
+        "hallway-hub": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1714242,
+          "mb": 1.63,
+          "path": "assets/mobile/plates/hallway-hub.png",
+          "aspect_ratio": "9:16"
+        },
+        "room-brasi-tapes": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1043487,
+          "mb": 1,
+          "path": "assets/mobile/plates/room-brasi-tapes.png",
+          "aspect_ratio": "9:16"
+        },
+        "room-bwa-supply": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1542627,
+          "mb": 1.47,
+          "path": "assets/mobile/plates/room-bwa-supply.png",
+          "aspect_ratio": "9:16"
+        },
+        "room-the-ritual": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1855441,
+          "mb": 1.77,
+          "path": "assets/mobile/plates/room-the-ritual.png",
+          "aspect_ratio": "9:16"
+        },
+        "tattoo-opening": {
+          "width": 720,
+          "height": 1280,
+          "codec": "png",
+          "fps": "25/1",
+          "duration_s": null,
+          "bytes": 1403207,
+          "mb": 1.34,
+          "path": "assets/mobile/plates/tattoo-opening.png",
+          "aspect_ratio": "9:16"
+        }
+      }
+    },
+    "clips": {
+      "desktop": {
+        "cutscene-arrival-to-hub": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 6.04,
+          "bytes": 2836703,
+          "mb": 2.71,
+          "path": "assets/desktop/clips/cutscene-arrival-to-hub.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "one-shot-forward"
+        },
+        "cutscene-hub-to-brasi-tapes": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.04,
+          "bytes": 1756197,
+          "mb": 1.67,
+          "path": "assets/desktop/clips/cutscene-hub-to-brasi-tapes.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "one-shot-forward"
+        },
+        "cutscene-hub-to-bwa-supply": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.04,
+          "bytes": 1632619,
+          "mb": 1.56,
+          "path": "assets/desktop/clips/cutscene-hub-to-bwa-supply.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "one-shot-forward"
+        },
+        "cutscene-hub-to-the-ritual": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.04,
+          "bytes": 1592061,
+          "mb": 1.52,
+          "path": "assets/desktop/clips/cutscene-hub-to-the-ritual.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "one-shot-forward"
+        },
+        "cutscene-tattoo-to-exterior": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.04,
+          "bytes": 2380777,
+          "mb": 2.27,
+          "path": "assets/desktop/clips/cutscene-tattoo-to-exterior.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "one-shot-forward"
+        },
+        "idle-brasi-tapes": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.25,
+          "bytes": 963266,
+          "mb": 0.92,
+          "path": "assets/desktop/clips/idle-brasi-tapes.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "forward-only-xfade"
+        },
+        "idle-bwa-supply": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.25,
+          "bytes": 1312160,
+          "mb": 1.25,
+          "path": "assets/desktop/clips/idle-bwa-supply.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "forward-only-xfade"
+        },
+        "idle-hallway-hub": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.67,
+          "bytes": 810149,
+          "mb": 0.77,
+          "path": "assets/desktop/clips/idle-hallway-hub.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "forward-only-xfade"
+        },
+        "idle-the-ritual": {
+          "width": 1280,
+          "height": 720,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 5.25,
+          "bytes": 1166761,
+          "mb": 1.11,
+          "path": "assets/desktop/clips/idle-the-ritual.mp4",
+          "aspect_ratio": "16:9",
+          "loop_mode": "forward-only-xfade"
+        }
+      },
+      "mobile": {
+        "cutscene-arrival-to-hub": {
+          "width": 720,
+          "height": 1280,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 6.04,
+          "bytes": 3555912,
+          "mb": 3.39,
+          "path": "assets/mobile/clips/cutscene-arrival-to-hub.mp4",
+          "aspect_ratio": "9:16",
+          "loop_mode": "one-shot-forward"
+        },
+        "idle-hallway-hub": {
+          "width": 720,
+          "height": 1280,
+          "codec": "h264",
+          "fps": "24/1",
+          "duration_s": 3.29,
+          "bytes": 760246,
+          "mb": 0.73,
+          "path": "assets/mobile/clips/idle-hallway-hub.mp4",
+          "aspect_ratio": "9:16",
+          "loop_mode": "forward-only-xfade"
+        }
+      }
+    }
+  }
+}
