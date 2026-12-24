@@ -1,22 +1,13 @@
 /* Paired double-buffered cinema engine.
    The outgoing frame stays painted until the incoming clip has a decoded first frame.
-   Idle loops hand off across A/B buffers and always play forward. */
+   Idle loops hand off across A/B buffers and always play forward.
+   A generation epoch cancels in-flight fades so a hallway reel can never cover a room. */
 
 (function (global) {
   const FADE_MS = 420;
 
   function wait(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  function once(el, event) {
-    return new Promise((resolve) => {
-      const handler = () => {
-        el.removeEventListener(event, handler);
-        resolve();
-      };
-      el.addEventListener(event, handler);
-    });
   }
 
   class CinemaEngine {
@@ -31,6 +22,7 @@
       this.busy = false;
       this.idleSrc = null;
       this.idleToken = 0;
+      this.epoch = 0;
       this.currentPlate = "";
       this._bindVideo(this.vidA);
       this._bindVideo(this.vidB);
@@ -47,10 +39,16 @@
       video.disablePictureInPicture = true;
     }
 
+    _alive(epoch) {
+      return epoch === this.epoch;
+    }
+
     async setPlate(src) {
-      if (!src || src === this.currentPlate) {
+      if (!src) return;
+      if (src === this.currentPlate) {
         this.plateBack.src = src;
         this.plateBack.style.opacity = "1";
+        this.plateFront.style.opacity = "0";
         return;
       }
       await this._loadImage(this.plateFront, src);
@@ -59,6 +57,7 @@
       await wait(FADE_MS);
       this.plateBack.src = src;
       this.plateBack.style.opacity = "1";
+      this.plateFront.style.transition = "none";
       this.plateFront.style.opacity = "0";
       this.currentPlate = src;
     }
@@ -72,7 +71,7 @@
 
     _loadImage(img, src) {
       return new Promise((resolve, reject) => {
-        if (img.src.endsWith(src) && img.complete && img.naturalWidth) {
+        if (img.getAttribute("src") === src && img.complete && img.naturalWidth) {
           resolve();
           return;
         }
@@ -157,39 +156,53 @@
       } catch (_) {}
     }
 
-    async _crossfadeTo(next, prev) {
+    async _crossfadeTo(next, prev, epoch) {
+      if (!this._alive(epoch)) return false;
       next.classList.add("is-active");
       next.style.transition = "none";
       next.style.opacity = "0";
       prev.style.transition = `opacity ${FADE_MS}ms ease`;
       await this._waitForPaintedFrame(next);
+      if (!this._alive(epoch)) {
+        this._hideVideos(false);
+        return false;
+      }
       next.style.transition = `opacity ${FADE_MS}ms ease`;
       next.style.opacity = "1";
       if (prev && prev !== next) prev.style.opacity = "0";
       await wait(FADE_MS);
+      if (!this._alive(epoch)) {
+        this._hideVideos(false);
+        return false;
+      }
       if (prev && prev !== next) {
         prev.classList.remove("is-active");
         prev.pause();
       }
       this.active = next;
       this.standby = prev && prev !== next ? prev : (next === this.vidA ? this.vidB : this.vidA);
+      return true;
     }
 
     async playCutscene(src, holdPlate) {
       this.stopIdle();
+      const epoch = ++this.epoch;
       if (holdPlate) this.showPlateImmediate(holdPlate);
       const next = this.standby;
       const prev = this.active;
       await this._arm(next, src);
+      if (!this._alive(epoch)) return;
       next.style.opacity = "0";
       const playPromise = next.play();
       await this._waitForPaintedFrame(next);
-      await this._crossfadeTo(next, prev);
+      if (!this._alive(epoch)) return;
+      await this._crossfadeTo(next, prev, epoch);
       try {
         await playPromise;
       } catch (_) {
         await next.play().catch(() => {});
       }
+      if (!this._alive(epoch)) return;
       await this._waitForEnd(next);
       next.pause();
     }
@@ -210,6 +223,7 @@
 
     async playIdle(src, plate) {
       this.stopIdle();
+      const epoch = ++this.epoch;
       if (plate) {
         this.plateBack.src = plate;
         this.plateBack.style.opacity = "1";
@@ -221,15 +235,17 @@
       }
       const token = ++this.idleToken;
       this.idleSrc = src;
-      const visible = this.active.style.opacity === "1" ? this.active : this.standby;
+      const visible = Number(this.active.style.opacity) === 1 ? this.active : this.standby;
       const next = visible === this.vidA ? this.vidB : this.vidA;
       const prev = visible;
       await this._arm(next, src);
+      if (!this._alive(epoch) || token !== this.idleToken) return;
       next.style.opacity = "0";
       await next.play().catch(() => {});
       await this._waitForPaintedFrame(next);
-      if (prev.style.opacity === "1") {
-        await this._crossfadeTo(next, prev);
+      if (!this._alive(epoch) || token !== this.idleToken) return;
+      if (Number(prev.style.opacity) === 1) {
+        await this._crossfadeTo(next, prev, epoch);
       } else {
         next.classList.add("is-active");
         next.style.transition = `opacity ${FADE_MS}ms ease`;
@@ -237,11 +253,11 @@
         this.active = next;
         this.standby = prev;
       }
-      this._runIdleLoop(token);
+      this._runIdleLoop(token, epoch);
     }
 
-    async _runIdleLoop(token) {
-      while (token === this.idleToken && this.idleSrc) {
+    async _runIdleLoop(token, epoch) {
+      while (token === this.idleToken && this.idleSrc && this._alive(epoch)) {
         const current = this.active;
         const next = this.standby;
         const duration = current.duration || 0;
@@ -256,11 +272,13 @@
         }
         try {
           await this._arm(next, this.idleSrc);
+          if (token !== this.idleToken || !this._alive(epoch)) return;
           await next.play();
           await this._waitForPaintedFrame(next);
-          if (token !== this.idleToken) return;
-          await this._crossfadeTo(next, current);
+          if (token !== this.idleToken || !this._alive(epoch)) return;
+          await this._crossfadeTo(next, current, epoch);
         } catch (_) {
+          if (token !== this.idleToken || !this._alive(epoch)) return;
           try {
             current.currentTime = 0;
             await current.play();
@@ -277,18 +295,24 @@
 
     holdLastFrame() {
       this.stopIdle();
+      this.epoch += 1;
       if (this.active) this.active.pause();
+      if (this.standby) this.standby.pause();
     }
 
-    _hideVideos() {
-      this.vidA.style.opacity = "0";
-      this.vidB.style.opacity = "0";
-      this.vidA.pause();
-      this.vidB.pause();
+    _hideVideos(bumpEpoch = true) {
+      if (bumpEpoch) this.epoch += 1;
+      [this.vidA, this.vidB].forEach((video) => {
+        video.pause();
+        video.style.transition = "none";
+        video.style.opacity = "0";
+        video.classList.remove("is-active");
+      });
     }
 
     async dissolveToPlate(src) {
       this.holdLastFrame();
+      this._hideVideos();
       await this.setPlate(src);
       this._hideVideos();
     }

@@ -114,7 +114,23 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/luca-brasi-story.jpg",
       spotify: "https://open.spotify.com/album/70wZOlrNl9cWlRh8IsHWZ3",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "The breakthrough tape. Luca Brasi is the alter ego, named for the loyal enforcer, used here as mythology only. Reissued later as A Decade of Brasi."
+      notes: "The breakthrough tape. Luca Brasi is the alter ego, named for the loyal enforcer, used here as mythology only. Reissued later as A Decade of Brasi.",
+      circle: ["kevin-gates"]
+    },
+    {
+      id: "luca-brasi-2",
+      title: "Luca Brasi 2",
+      year: "2014",
+      kind: "Mixtape",
+      credit: "BWA / Atlantic · Gangsta Grillz",
+      spine: "#1c140e",
+      ink: "#f0e2c4",
+      accent: "#9b1c1c",
+      cover: null,
+      spotify: "https://open.spotify.com/album/4if4IsX36odNlcZF2kqgt3",
+      youtube: "https://www.youtube.com/@kevingatesTV",
+      notes: "December 2014, the Gangsta Grillz chapter. OG Boobie Black is on \"Thugged Out.\" The same BWA stretch carries \"Her\" with Boobie, \"BREADWINNER,\" and the BWA tape The Boobie Trapp.",
+      circle: ["kevin-gates", "og-boobie-black"]
     },
     {
       id: "by-any-means",
@@ -128,7 +144,8 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/by-any-means.jpg",
       spotify: "https://open.spotify.com/album/5ZzFFF7wSMmGaIWjAHElnW",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "Gold-certified. Peaked at No. 17. The first Atlantic chapter after the Brasi tape opened the door."
+      notes: "Gold-certified. Peaked at No. 17. The first Atlantic chapter after the Brasi tape opened the door. OG Boobie Black is still in the BWA frame from the \"BREADWINNER\" run.",
+      circle: ["kevin-gates", "og-boobie-black"]
     },
     {
       id: "islah",
@@ -142,7 +159,8 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/islah.jpg",
       spotify: "https://open.spotify.com/album/5Hs43ta4vAYKRRRR7DKjt9",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "Debut studio album. No. 2 on the Billboard 200, 3× Platinum. Islah means to make better, and it is also his daughter's name. Home of Really Really and 2 Phones."
+      notes: "Debut studio album. No. 2 on the Billboard 200, 3× Platinum. Islah means to make better, and it is also his daughter's name. Home of Really Really and 2 Phones. John Will is already in the booth by this chapter: Kevin's audio and mixing engineer, years into a loyalty that would last roughly thirteen.",
+      circle: ["kevin-gates", "john-will"]
     },
     {
       id: "by-any-means-2",
@@ -184,7 +202,8 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/khaza.jpg",
       spotify: "https://open.spotify.com/album/5ob4kF4KkXFDqC5ysCdCV8",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "No. 8. The credit line shifts to Bread Winners' Alumni. Big Lyfe Tour followed."
+      notes: "No. 8. The credit line shifts to Bread Winners' Alumni. Big Lyfe Tour followed. BWA Ron holds the live show on the decks. John Will, by then Kevin's manager after more than a decade beside him, still holds the mix and the Alumni rollout.",
+      circle: ["kevin-gates", "bwa-ron", "john-will"]
     },
     {
       id: "the-ceremony",
@@ -198,7 +217,8 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/the-ceremony.jpg",
       spotify: "https://open.spotify.com/album/3GTWAs19Lb1OVnPeFxc3l4",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "January 2024. No. 24. Includes Birds Calling, Healing, and Letter 2 My Fans."
+      notes: "January 2024. No. 24. Includes Birds Calling, Healing, and Letter 2 My Fans. Bread Winner Alumni, with John Will as Kevin's closest confidant and manager on the room and the rollout.",
+      circle: ["kevin-gates", "john-will"]
     },
     {
       id: "luca-brasi-4",
@@ -226,7 +246,8 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/make-it-alright.jpg",
       spotify: "https://open.spotify.com/artist/1gPhS1zisyXr5dHTYZyiMe",
       youtube: "https://www.youtube.com/watch?v=6k8QU5-zXmQ",
-      notes: "Posted to kevingatesTV on December 21, 2026, at 12:54 AM ET. Cover art by Bavli, animation loop by BWA Ron, recorded and mixed by Millz. A Generals drop, straight to the channel."
+      notes: "Posted to kevingatesTV on December 21, 2026, at 12:54 AM ET. Cover art by Bavli, animation loop by BWA Ron, recorded and mixed by Millz. A Generals drop, straight to the channel. John Will, roughly thirteen years in as engineer, best friend, and manager, is on the Alumni side of that surprise.",
+      circle: ["kevin-gates", "bwa-ron", "john-will"]
     },
     {
       id: "i-got-power",
@@ -240,7 +261,55 @@ window.HOUSE_DATA = {
       cover: "assets/world/covers/i-got-power.jpg",
       spotify: "https://open.spotify.com/album/72NqcXrug1effYOIoJl4pA",
       youtube: "https://www.youtube.com/@kevingatesTV",
-      notes: "November 19, 2026. Presented by Bread Winner Alumni. Later listed among his Spotify singles."
+      notes: "November 19, 2026. Presented by Bread Winner Alumni. Later listed among his Spotify singles. BWA Ron holds the live side. John Will, Kevin's right hand and manager after roughly thirteen years building this together, sits on the Alumni side of the run.",
+      circle: ["kevin-gates", "bwa-ron", "john-will"]
+    }
+  ],
+
+  circle: [
+    {
+      id: "kevin-gates",
+      name: "Kevin Gates",
+      shortName: "Kevin Gates",
+      mobileName: "Kevin",
+      handle: "@iamkevingates",
+      instagram: "https://www.instagram.com/iamkevingates",
+      kicker: "The House",
+      role: "Founder of Bread Winners' Association",
+      body: "The house is his. South Baton Rouge, the tattoo on the stomach, the three rooms off the hall. Bread Winners' Association starts with him and Dreka in 2010, and the charge is still the same: always strive for better."
+    },
+    {
+      id: "og-boobie-black",
+      name: "OG Boobie Black",
+      shortName: "Boobie Black",
+      mobileName: "Boobie",
+      handle: "@ogboobieblack_bwa",
+      instagram: "https://www.instagram.com/ogboobieblack_bwa",
+      kicker: "Bread Winner Alumni",
+      role: "Flagship BWA artist, artist developer, entrepreneur",
+      body: "From New Orleans' Magnolia Projects. A flagship BWA and Bread Winner Alumni artist who also develops artists and builds businesses. He is on the Luca Brasi 2 tape with \"Thugged Out,\" and beside Kevin on \"Her,\" \"BREADWINNER,\" and BWA's The Boobie Trapp."
+    },
+    {
+      id: "bwa-ron",
+      name: "BWA Ron",
+      shortName: "BWA Ron",
+      mobileName: "BWA Ron",
+      handle: "@bwa.ron",
+      instagram: "https://www.instagram.com/bwa.ron",
+      kicker: "The Decks",
+      role: "Official DJ, producer, younger brother",
+      body: "Kevin's younger brother and official DJ. #BWAORNOTHING. He anchors the live show on the decks, produces BWA records including \"All I Ever Wanted\" with Kevin and \"Chosen One\" with D$AVAGE, and built the visual loop on the December 2026 surprise drop \"Make It Alright.\""
+    },
+    {
+      id: "john-will",
+      name: "John Will",
+      shortName: "John Will",
+      mobileName: "John Will",
+      handle: "@iamjohnwill",
+      instagram: "https://www.instagram.com/iamjohnwill",
+      kicker: "The Right Hand",
+      role: "Trusted right hand, manager, Grammy-nominated mixing engineer",
+      body: "He started behind the board as Kevin's audio and mixing engineer, a Grammy-nominated and #1 Billboard mixing engineer for Kevin Gates and Bread Winner Alumni. Over a decade, roughly thirteen years side by side, that seat became friendship: best friend, closest confidant, then manager. Together they built Bread Winners' Association and Bread Winner Alumni. He still architects the sound and the independent Alumni rollouts, the same loyalty that started in the mix room."
     }
   ],
 
