@@ -73,8 +73,9 @@
     const scale = Math.max(view.width / media.w, view.height / media.h);
     const width = media.w * scale;
     const height = media.h * scale;
+    const anchorX = (!state.mobile && state.scene === "hallway") ? 0.82 : 0.5;
     return {
-      left: (view.width - width) / 2,
+      left: (view.width - width) * anchorX,
       top: (view.height - height) / 2,
       width,
       height,
@@ -222,12 +223,27 @@
     drawer.hidden = false;
   }
 
+  function clampBoxToStage(x, y, w, h) {
+    const view = stage.getBoundingClientRect();
+    const left = Math.max(0, Math.min(view.width - 44, x));
+    const top = Math.max(0, Math.min(view.height - 44, y));
+    const right = Math.max(left + 44, Math.min(view.width, x + w));
+    const bottom = Math.max(top + 44, Math.min(view.height, y + h));
+    return { left, top, width: right - left, height: bottom - top };
+  }
+
   function applyBox(el, zone) {
     const rect = coverRect();
-    el.style.left = rect.left + zone.x * rect.width + "px";
-    el.style.top = rect.top + zone.y * rect.height + "px";
-    el.style.width = Math.max(44, zone.w * rect.width) + "px";
-    el.style.height = Math.max(44, zone.h * rect.height) + "px";
+    const clamped = clampBoxToStage(
+      rect.left + zone.x * rect.width,
+      rect.top + zone.y * rect.height,
+      Math.max(44, zone.w * rect.width),
+      Math.max(44, zone.h * rect.height)
+    );
+    el.style.left = clamped.left + "px";
+    el.style.top = clamped.top + "px";
+    el.style.width = clamped.width + "px";
+    el.style.height = clamped.height + "px";
   }
 
   async function settle(scene, { historyMode = "push" } = {}) {
@@ -402,14 +418,21 @@
       }
     });
     const useMobileCoords = state.mobile && !(state.ritualHotspots && state.ritualHotspots.wideOnMobile);
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
     document.querySelectorAll("[data-circle]").forEach((btn) => {
       const person = state.ritualHotspots.people.find((p) => p.id === btn.dataset.circle);
       if (!person) return;
       const box = (useMobileCoords && person.mobile && person.mobile.bbox) ? person.mobile.bbox : person.bbox;
-      btn.style.left = layout.left + box.x * layout.width + "px";
-      btn.style.top = layout.top + box.y * layout.height + "px";
-      btn.style.width = box.w * layout.width + "px";
-      btn.style.height = box.h * layout.height + "px";
+      const rawLeft = layout.left + box.x * layout.width;
+      const rawTop = layout.top + box.y * layout.height;
+      const rawW = box.w * layout.width;
+      const rawH = box.h * layout.height;
+      const pos = wide ? { left: rawLeft, top: rawTop, width: rawW, height: rawH } : clampBoxToStage(rawLeft, rawTop, rawW, rawH);
+      btn.style.left = pos.left + "px";
+      btn.style.top = pos.top + "px";
+      btn.style.width = pos.width + "px";
+      btn.style.height = pos.height + "px";
     });
   }
 

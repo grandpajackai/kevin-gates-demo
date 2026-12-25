@@ -33,6 +33,7 @@ button, a { font: inherit; color: inherit; }
   position: absolute;
   inset: 0;
   overflow: hidden;
+  overflow: clip;
   background: #120e0b;
   touch-action: none;
   user-select: none;
@@ -63,6 +64,13 @@ button, a { font: inherit; color: inherit; }
   object-fit: cover;
 }
 
+@media (min-width: 821px) and (min-aspect-ratio: 4/3) {
+  .house[data-scene="hallway"] .plate,
+  .house[data-scene="hallway"] .reel {
+    object-position: 82% 50%;
+  }
+}
+
 .house.ritual-wide .plate-back,
 .house.ritual-wide .plate-front,
 .house.ritual-wide .reel {
@@ -91,7 +99,7 @@ button, a { font: inherit; color: inherit; }
   z-index: 6;
 }
 
-.hotspots { pointer-events: none; }
+.hotspots { pointer-events: none; overflow: hidden; overflow: clip; }
 .hotspots > * { pointer-events: auto; }
 .room-layer { pointer-events: none; }
 .room-layer > * { pointer-events: auto; }
@@ -123,7 +131,7 @@ button, a { font: inherit; color: inherit; }
   text-transform: uppercase;
   font-size: 12px;
   color: var(--parchment);
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
   border-bottom: 1px solid transparent;
 }
 
@@ -145,7 +153,7 @@ button, a { font: inherit; color: inherit; }
   text-transform: uppercase;
   font-size: 12px;
   color: var(--parchment);
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
   cursor: pointer;
   border-bottom: 1px solid var(--hairline);
 }
@@ -161,7 +169,7 @@ button, a { font: inherit; color: inherit; }
   letter-spacing: 0.28em;
   font-size: 13px;
   color: var(--gold-soft);
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
   cursor: pointer;
 }
 
@@ -171,11 +179,14 @@ button, a { font: inherit; color: inherit; }
   bottom: max(14%, calc(env(safe-area-inset-bottom) + 78px));
   transform: translateX(-50%);
   margin: 0;
+  width: max-content;
+  max-width: 86vw;
+  text-align: center;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-size: 11px;
   color: var(--parchment);
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 22px rgba(5, 3, 1, 0.92);
   pointer-events: none;
   transition: opacity 700ms ease;
 }
@@ -183,7 +194,7 @@ button, a { font: inherit; color: inherit; }
 .hint.is-fading { opacity: 0; }
 
 .house[data-scene="brasi-tapes"] .hint {
-  bottom: max(32%, calc(env(safe-area-inset-bottom) + 168px));
+  bottom: max(36%, calc(env(safe-area-inset-bottom) + 190px));
 }
 
 .caption {
@@ -205,7 +216,7 @@ button, a { font: inherit; color: inherit; }
   font-size: 11px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
 }
 
 .caption-title {
@@ -215,7 +226,7 @@ button, a { font: inherit; color: inherit; }
   font-size: clamp(32px, 4.2vw, 54px);
   line-height: 0.96;
   color: #f6efe4;
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
 }
 
 .caption-secondary {
@@ -223,7 +234,7 @@ button, a { font: inherit; color: inherit; }
   font-size: 14px;
   line-height: 1.45;
   color: #e7dbcb;
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
 }
 
 .caption-links {
@@ -238,7 +249,7 @@ button, a { font: inherit; color: inherit; }
   text-decoration: none;
   font-size: 13px;
   border-bottom: 1px solid currentColor;
-  text-shadow: 0 2px 7px #000, 0 1px 21px #050301;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
 }
 
 .room-menu {
@@ -412,6 +423,11 @@ button, a { font: inherit; color: inherit; }
   pointer-events: none;
   -webkit-user-drag: none;
   filter: brightness(var(--light)) saturate(0.75) sepia(0.16);
+  transition: filter 300ms ease;
+}
+
+.crate-stage:has(.is-open, .is-lifted) .shop-cover:not(.is-open):not(.is-lifted) img {
+  filter: brightness(0.42) saturate(0.68) sepia(0.18);
 }
 
 .shop-cover.is-lifted img,
