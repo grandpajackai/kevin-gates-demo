@@ -24,8 +24,15 @@
       this.idleToken = 0;
       this.epoch = 0;
       this.currentPlate = "";
+      this._queue = Promise.resolve();
       this._bindVideo(this.vidA);
       this._bindVideo(this.vidB);
+    }
+
+    _enqueue(work) {
+      const run = this._queue.then(work, work);
+      this._queue = run.catch(() => {});
+      return run;
     }
 
     _bindVideo(video) {
@@ -128,7 +135,7 @@
       });
     }
 
-    _waitForPaintedFrame(video, timeoutMs = 1800) {
+    _waitForPaintedFrame(video, timeoutMs = 4000) {
       return new Promise((resolve) => {
         let settled = false;
         const finish = () => {
@@ -154,21 +161,31 @@
     }
 
     async _arm(video, src) {
+      return this._enqueue(() => this._armNow(video, src));
+    }
+
+    async _armNow(video, src) {
       video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.src = src;
       video.loop = false;
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
       video.setAttribute("playsinline", "");
       video.setAttribute("webkit-playsinline", "");
-      video.load();
-      await this._waitForReady(video, 12000);
+      if (video.getAttribute("src") !== src) {
+        video.src = src;
+        video.load();
+        await this._waitForReady(video, 12000);
+      } else if (video.readyState < 2) {
+        video.load();
+        await this._waitForReady(video, 12000);
+      }
       try {
         video.currentTime = 0;
       } catch (_) {}
+      if (video.readyState < 2 || video.videoWidth === 0) {
+        await this._waitForReady(video, 12000);
+      }
     }
 
     async _crossfadeTo(next, prev, epoch) {
@@ -213,11 +230,12 @@
       if (!this._alive(epoch)) return;
       await this._crossfadeTo(next, prev, epoch);
       try {
-        await playPromise;
+        await Promise.race([playPromise, wait(1600)]);
       } catch (_) {
         await next.play().catch(() => {});
       }
       if (!this._alive(epoch)) return;
+      if (next.paused && !next.ended) await next.play().catch(() => {});
       await this._waitForEnd(next);
       next.pause();
     }
@@ -228,7 +246,14 @@
           resolve();
           return;
         }
+        const duration = Number.isFinite(video.duration) ? video.duration : 8;
+        const timeoutMs = Math.max(2800, duration * 1000 + 1400);
+        const timer = setTimeout(() => {
+          video.removeEventListener("ended", onEnd);
+          resolve();
+        }, timeoutMs);
         const onEnd = () => {
+          clearTimeout(timer);
           video.removeEventListener("ended", onEnd);
           resolve();
         };

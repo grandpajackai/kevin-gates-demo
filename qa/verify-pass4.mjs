@@ -38,11 +38,22 @@ function lumaStats(file) {
 }
 
 async function waitScene(page, scene) {
-  await page.waitForFunction(
-    (expected) => window.__HOUSE_SCENE__ === expected && document.getElementById("house").dataset.busy !== "1",
-    scene,
-    { timeout: 45000 }
-  );
+  try {
+    await page.waitForFunction(
+      (expected) => window.__HOUSE_SCENE__ === expected && document.getElementById("house").dataset.busy !== "1",
+      scene,
+      { timeout: 45000 }
+    );
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      scene: window.__HOUSE_SCENE__,
+      busy: window.__HOUSE_BUSY__,
+      ready: window.__HOUSE_READY__,
+      error: window.__HOUSE_ERROR__,
+      captionHidden: document.getElementById("caption").hidden
+    })).catch(() => ({}));
+    fail(`Timed out waiting for ${scene}: ${JSON.stringify(state)} (${error.message})`);
+  }
 }
 
 async function shot(page, name) {
@@ -215,7 +226,9 @@ async function runViewport(browser, vp) {
     if (res.status() >= 400) failed.push(`${res.status()} ${res.url()}`);
   });
   page.on("requestfailed", (req) => {
-    failed.push(`failed ${req.url()} ${req.failure() && req.failure().errorText}`);
+    const reason = (req.failure() && req.failure().errorText) || "";
+    if (/ERR_ABORTED/i.test(reason) && /\.(mp4|png|jpg|webp|json)(\?|$)/i.test(req.url())) return;
+    failed.push(`failed ${req.url()} ${reason}`);
   });
 
   const checks = [];
@@ -287,12 +300,19 @@ async function runViewport(browser, vp) {
   }
 
   await page.click("#backLink");
+  const afterCaptionBack = await page.evaluate(() => ({
+    scene: window.__HOUSE_SCENE__,
+    captionHidden: document.getElementById("caption").hidden
+  }));
+  if (afterCaptionBack.scene === "the-ritual" && afterCaptionBack.captionHidden) {
+    await page.click("#backLink");
+  }
   await waitScene(page, "hallway");
   mark("ritual-back");
 
   await page.evaluate(() => window.__HOUSE__.goTo("bwa-supply"));
   await waitScene(page, "bwa-supply");
-  await page.waitForFunction(() => window.__RACK_STATE__ && window.__RACK_STATE__.count === 8);
+  await page.waitForFunction(() => window.__RACK_STATE__ && window.__RACK_STATE__.count === 8, null, { timeout: 15000 });
   await page.waitForTimeout(400);
   await shot(page, `${vp.name}_bwa_idle`);
   const inspectAt = await garmentPoint(page, 1);

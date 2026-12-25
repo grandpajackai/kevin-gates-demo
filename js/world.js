@@ -474,7 +474,8 @@
   function previewStation(index) {
     const hotspot = state.ritualHotspots.people[index];
     if (!hotspot) return;
-    fadeHint();
+    state.hintDone = true;
+    hint.hidden = true;
     showCaption(stationCaption(hotspot));
   }
 
@@ -483,7 +484,8 @@
     if (!hotspot) return;
     const circleIndex = HOUSE_DATA.circle.findIndex((item) => item.id === hotspot.id);
     state.circleIndex = circleIndex >= 0 ? circleIndex : index;
-    fadeHint();
+    state.hintDone = true;
+    hint.hidden = true;
     centerPerson(hotspot);
     showCaption(stationCaption(hotspot));
     publishActive();
@@ -686,8 +688,6 @@
       const img = new Image();
       img.src = src;
     });
-    engine.preload(idleFor("the-ritual"));
-    engine.preload(idleFor("hallway"));
 
     if (requested && valid.includes(requested) && requested !== "tattoo") {
       await withNav(async () => {
