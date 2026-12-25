@@ -64,7 +64,8 @@ button, a { font: inherit; color: inherit; }
 }
 
 .house.ritual-wide .plate-back,
-.house.ritual-wide .plate-front {
+.house.ritual-wide .plate-front,
+.house.ritual-wide .reel {
   object-fit: fill;
   width: auto;
   height: 100%;
