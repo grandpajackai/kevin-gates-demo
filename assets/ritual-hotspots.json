@@ -1,116 +1,125 @@
 {
-  "plate": "assets/ritual-circle-desktop.jpg",
+  "plate": "assets/ritual-stations-desktop.jpg",
+  "video": "assets/desktop/clips/ritual-idle-desktop.mp4",
   "width": 1280,
   "height": 720,
   "wideOnMobile": true,
   "defaultFocus": "kevin-gates",
   "people": [
     {
-      "id": "og-boobie-black",
-      "name": "OG Boobie Black",
-      "eyebrow": "NEW ORLEANS \u00b7 BWA",
-      "role": "Bread Winners' Association artist & inner circle",
-      "instagram": "https://www.instagram.com/ogboobieblack_bwa/",
+      "id": "kevin-gates",
+      "name": "Kevin Gates",
+      "station": "Heavy Bag",
+      "eyebrow": "BATON ROUGE, LA · HEAVY BAG",
+      "role": "Bread Winners' Alumni founder — working the worn leather heavy bag before the session starts",
+      "story": "Discipline starts with the body. Wrapped hands, steady breath, and sharp rhythm on the leather heavy bag before a single bar hits the mic.",
+      "instagram": "https://www.instagram.com/iamkevingates/",
+      "spotify": "https://open.spotify.com/artist/1gPhS1zisyXr5dHTYZyiMe",
       "head": {
-        "x": 0.1719,
-        "y": 0.4583,
+        "x": 0.1922,
+        "y": 0.3208,
         "px": [
-          220,
-          330
+          246,
+          231
         ]
       },
       "bbox": {
-        "x": 0.0266,
-        "y": 0.3694,
-        "w": 0.2484,
-        "h": 0.575,
+        "x": 0.0078,
+        "y": 0.1944,
+        "w": 0.3047,
+        "h": 0.7917,
         "px": [
-          34,
-          266,
-          352,
-          680
+          10,
+          140,
+          400,
+          710
         ]
       }
     },
     {
-      "id": "kevin-gates",
-      "name": "Kevin Gates",
-      "eyebrow": "BATON ROUGE, LA \u00b7 FOUNDER",
-      "role": "Bread Winners' Alumni founder, artist & architect of The Ritual",
-      "instagram": "https://www.instagram.com/iamkevingates/",
-      "spotify": "https://open.spotify.com/artist/1gPhS1zisyXr5dHTYZyiMe",
+      "id": "og-boobie-black",
+      "name": "OG Boobie Black",
+      "station": "Tea & Coffee Counter",
+      "eyebrow": "NEW ORLEANS · TEA & COFFEE STATION",
+      "role": "Bread Winners' Association artist & inner circle — pouring hot tea at the reclaimed-wood counter",
+      "story": "Slow pour from the gooseneck kettle before the room locks in. New Orleans roots, calm presence, and day-one BWA family.",
+      "instagram": "https://www.instagram.com/ogboobieblack_bwa/",
       "head": {
-        "x": 0.4109,
-        "y": 0.4667,
+        "x": 0.4438,
+        "y": 0.3417,
         "px": [
-          526,
-          336
+          568,
+          246
         ]
       },
       "bbox": {
-        "x": 0.2781,
-        "y": 0.3806,
-        "w": 0.2297,
-        "h": 0.425,
+        "x": 0.3156,
+        "y": 0.25,
+        "w": 0.2031,
+        "h": 0.7361,
         "px": [
-          356,
-          274,
-          650,
-          580
+          404,
+          180,
+          664,
+          710
         ]
       }
     },
     {
       "id": "bwa-ron",
       "name": "BWA Ron",
-      "eyebrow": "BATON ROUGE \u00b7 OFFICIAL DJ",
-      "role": "Kevin Gates' younger brother & official BWA tour DJ",
+      "station": "Writing Desk & Journal",
+      "eyebrow": "BATON ROUGE · WRITING DESK",
+      "role": "Kevin Gates' younger brother & official BWA tour DJ — writing set notes in the leather journal",
+      "story": "Under the warm brass lamp, mapping transitions, tour energy, and ideas straight onto paper while the house hums.",
       "instagram": "https://www.instagram.com/bwa.ron/",
       "head": {
-        "x": 0.6078,
-        "y": 0.475,
+        "x": 0.65,
+        "y": 0.4472,
         "px": [
-          778,
-          342
+          832,
+          322
         ]
       },
       "bbox": {
-        "x": 0.5125,
-        "y": 0.4,
-        "w": 0.2078,
-        "h": 0.3722,
+        "x": 0.5219,
+        "y": 0.3472,
+        "w": 0.2422,
+        "h": 0.6458,
         "px": [
-          656,
-          288,
-          922,
-          556
+          668,
+          250,
+          978,
+          715
         ]
       }
     },
     {
       "id": "john-will",
       "name": "John Will",
-      "eyebrow": "MANAGEMENT \u00b7 AUDIO ENGINEER",
-      "role": "Grammy-nominated mixing engineer, ~13-year confidant & manager",
+      "station": "Audio & Session Desk",
+      "eyebrow": "MANAGEMENT · SESSION DESK",
+      "role": "Longtime manager & former audio engineer (~13 years with Kevin) — dialing faders and reviewing session notes",
+      "story": "Thirteen years beside Kevin from behind the mixing board to management — ears on the console, eyes on the session sheet.",
       "instagram": "https://www.instagram.com/iamjohnwill/",
       "head": {
-        "x": 0.8141,
-        "y": 0.4694,
+        "x": 0.8781,
+        "y": 0.3611,
         "px": [
-          1042,
-          338
+          1124,
+          260
         ]
       },
       "bbox": {
-        "x": 0.7125,
-        "y": 0.3806,
-        "w": 0.2516,
-        "h": 0.6056,
+        "x": 0.7672,
+        "y": 0.2708,
+        "w": 0.2281,
+        "h": 0.7222,
         "px": [
-          912,
-          274,
-          1234,
-          710
+          982,
+          195,
+          1274,
+          715
         ]
       }
     }
