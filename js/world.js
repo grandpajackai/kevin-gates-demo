@@ -48,10 +48,20 @@
   }
 
   function mediaSize() {
-    if (state.scene === "the-ritual" && state.mobile && state.ritualHotspots && state.ritualHotspots.wideOnMobile) {
-      return { w: 1280, h: 720 };
+    if (state.scene === "the-ritual") {
+      if (state.mobile) {
+        if (state.ritualHotspots && state.ritualHotspots.wideOnMobile) return { w: 1280, h: 720 };
+        return {
+          w: (state.ritualHotspots && state.ritualHotspots.mobileWidth) || 720,
+          h: (state.ritualHotspots && state.ritualHotspots.mobileHeight) || 1280
+        };
+      }
+      return {
+        w: (state.ritualHotspots && state.ritualHotspots.width) || 1280,
+        h: (state.ritualHotspots && state.ritualHotspots.height) || 720
+      };
     }
-    if (["bwa-supply", "brasi-tapes", "the-ritual"].includes(state.scene)) {
+    if (["bwa-supply", "brasi-tapes"].includes(state.scene)) {
       return { w: 1280, h: 720 };
     }
     return state.mobile ? { w: 720, h: 1280 } : { w: 1280, h: 720 };
@@ -76,6 +86,9 @@
     if (scene === "bwa-supply") return "assets/bwa-rack-room.jpg";
     if (scene === "brasi-tapes") return "assets/brasi-crate-room.jpg";
     if (scene === "the-ritual") {
+      if (state.mobile && state.ritualHotspots && state.ritualHotspots.mobilePlate) {
+        return state.ritualHotspots.mobilePlate;
+      }
       return (state.ritualHotspots && state.ritualHotspots.plate) || "assets/ritual-stations-desktop.jpg";
     }
     const key = scene === "hallway"
@@ -89,6 +102,9 @@
   function idleFor(scene) {
     if (scene === "hallway") return `assets/${pack()}/clips/idle-hallway-hub.mp4`;
     if (scene === "the-ritual") {
+      if (state.mobile && state.ritualHotspots && state.ritualHotspots.mobileVideo) {
+        return state.ritualHotspots.mobileVideo;
+      }
       return (state.ritualHotspots && state.ritualHotspots.video) || "assets/desktop/clips/ritual-idle-desktop.mp4";
     }
     return null;
@@ -175,7 +191,7 @@
     backLink.hidden = !(inRoom || state.scene === "hallway" || state.scene === "exterior");
     backLink.textContent = "← The House";
     viewAllBtn.hidden = state.scene !== "bwa-supply";
-    house.classList.toggle("ritual-wide", state.scene === "the-ritual" && state.mobile);
+    house.classList.toggle("ritual-wide", state.scene === "the-ritual" && state.mobile && Boolean(state.ritualHotspots && state.ritualHotspots.wideOnMobile));
     window.__HOUSE_SCENE__ = state.scene;
     window.__HOUSE_BUSY__ = state.busy;
     publishActive();
@@ -266,7 +282,7 @@
     }
     if (scene === "the-ritual") {
       mountRitual();
-      setHint(state.mobile ? "Drag and tap a station" : "Click a station to step in");
+      setHint(state.mobile ? (state.ritualHotspots && state.ritualHotspots.wideOnMobile ? "Drag and tap a station" : "Tap a station to step in") : "Click a station to step in");
     }
     if (scene === "tattoo") setHint("The house on the stomach");
     publishActive();
@@ -385,13 +401,15 @@
         el.style.height = "";
       }
     });
+    const useMobileCoords = state.mobile && !(state.ritualHotspots && state.ritualHotspots.wideOnMobile);
     document.querySelectorAll("[data-circle]").forEach((btn) => {
       const person = state.ritualHotspots.people.find((p) => p.id === btn.dataset.circle);
       if (!person) return;
-      btn.style.left = layout.left + person.bbox.x * layout.width + "px";
-      btn.style.top = layout.top + person.bbox.y * layout.height + "px";
-      btn.style.width = person.bbox.w * layout.width + "px";
-      btn.style.height = person.bbox.h * layout.height + "px";
+      const box = (useMobileCoords && person.mobile && person.mobile.bbox) ? person.mobile.bbox : person.bbox;
+      btn.style.left = layout.left + box.x * layout.width + "px";
+      btn.style.top = layout.top + box.y * layout.height + "px";
+      btn.style.width = box.w * layout.width + "px";
+      btn.style.height = box.h * layout.height + "px";
     });
   }
 
@@ -435,12 +453,14 @@
       });
       hotspotsEl.appendChild(btn);
     });
-    if (state.mobile) {
+    if (state.mobile && state.ritualHotspots && state.ritualHotspots.wideOnMobile) {
       const focusId = state.ritualHotspots.defaultFocus || "kevin-gates";
       const focus = people.find((p) => p.id === focusId) || people[0];
       const view = stage.getBoundingClientRect();
       const width = view.height * (1280 / 720);
       state.ritualPan = view.width / 2 - width * focus.head.x;
+    } else {
+      state.ritualPan = 0;
     }
     applyRitualPan();
     bindRitualPan();
@@ -649,7 +669,12 @@
       const packChanged = nextMobile !== state.mobile;
       state.mobile = nextMobile;
       if (state.busy) return;
-      if (packChanged) engine.showPlateImmediate(plateFor(state.scene === "tattoo" ? "tattoo" : state.scene));
+      if (packChanged) {
+        const nextPlate = plateFor(state.scene === "tattoo" ? "tattoo" : state.scene);
+        const nextIdle = idleFor(state.scene);
+        if (nextIdle) engine.playIdle(nextIdle, nextPlate);
+        else engine.showPlateImmediate(nextPlate);
+      }
       if (["exterior", "hallway", "bwa-supply", "brasi-tapes", "the-ritual"].includes(state.scene)) {
         clearLayers();
         mountSceneUI(state.scene);
