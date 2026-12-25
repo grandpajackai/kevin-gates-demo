@@ -75,7 +75,9 @@
   function plateFor(scene) {
     if (scene === "bwa-supply") return "assets/bwa-rack-room.jpg";
     if (scene === "brasi-tapes") return "assets/brasi-crate-room.jpg";
-    if (scene === "the-ritual") return "assets/ritual-circle-desktop.jpg";
+    if (scene === "the-ritual") {
+      return (state.ritualHotspots && state.ritualHotspots.plate) || "assets/ritual-stations-desktop.jpg";
+    }
     const key = scene === "hallway"
       ? "hallway-hub"
       : scene === "exterior"
@@ -86,6 +88,9 @@
 
   function idleFor(scene) {
     if (scene === "hallway") return `assets/${pack()}/clips/idle-hallway-hub.mp4`;
+    if (scene === "the-ritual") {
+      return (state.ritualHotspots && state.ritualHotspots.video) || "assets/desktop/clips/ritual-idle-desktop.mp4";
+    }
     return null;
   }
 
@@ -184,6 +189,7 @@
     hideCaption();
     closeDrawer();
     house.style.removeProperty("--ritual-pan");
+    resetRitualMedia();
   }
 
   function closeDrawer() {
@@ -216,8 +222,23 @@
     const idle = idleFor(scene);
     engine.holdLastFrame();
     engine._hideVideos();
-    if (idle) await engine.playIdle(idle, plate);
-    else {
+    if (idle) {
+      try {
+        await engine.playIdle(idle, plate);
+      } catch (_) {
+        engine._hideVideos();
+        engine.showPlateImmediate(plate);
+      }
+      if (scene === "the-ritual") {
+        const live = [engine.vidA, engine.vidB].some((video) => (
+          Number(video.style.opacity) > 0.8 && video.readyState >= 2 && !video.paused
+        ));
+        if (!live) {
+          engine._hideVideos();
+          engine.showPlateImmediate(plate);
+        }
+      }
+    } else {
       engine.showPlateImmediate(plate);
     }
     mountSceneUI(scene);
@@ -245,7 +266,7 @@
     }
     if (scene === "the-ritual") {
       mountRitual();
-      setHint(state.mobile ? "Drag to see the circle" : "Touch someone at the table");
+      setHint(state.mobile ? "Drag and tap a station" : "Click a station to step in");
     }
     if (scene === "tattoo") setHint("The house on the stomach");
     publishActive();
@@ -320,6 +341,23 @@
     });
   }
 
+  function ritualMediaEls() {
+    return [
+      document.getElementById("plateBack"),
+      document.getElementById("plateFront"),
+      document.getElementById("vidA"),
+      document.getElementById("vidB")
+    ];
+  }
+
+  function resetRitualMedia() {
+    ritualMediaEls().forEach((el) => {
+      if (!el) return;
+      el.style.width = "";
+      el.style.height = "";
+    });
+  }
+
   function ritualLayout() {
     const view = stage.getBoundingClientRect();
     if (state.mobile && state.ritualHotspots.wideOnMobile) {
@@ -336,14 +374,17 @@
   function applyRitualPan() {
     const layout = ritualLayout();
     house.style.setProperty("--ritual-pan", layout.left + "px");
-    const plateBack = document.getElementById("plateBack");
-    const plateFront = document.getElementById("plateFront");
-    if (state.mobile) {
-      [plateBack, plateFront].forEach((img) => {
-        img.style.width = layout.width + "px";
-        img.style.height = layout.height + "px";
-      });
-    }
+    const wide = state.mobile && state.ritualHotspots && state.ritualHotspots.wideOnMobile;
+    ritualMediaEls().forEach((el) => {
+      if (!el) return;
+      if (wide) {
+        el.style.width = layout.width + "px";
+        el.style.height = layout.height + "px";
+      } else {
+        el.style.width = "";
+        el.style.height = "";
+      }
+    });
     document.querySelectorAll("[data-circle]").forEach((btn) => {
       const person = state.ritualHotspots.people.find((p) => p.id === btn.dataset.circle);
       if (!person) return;
@@ -363,16 +404,31 @@
     applyRitualPan();
   }
 
+  function stationCaption(hotspot) {
+    return {
+      eyebrow: hotspot.eyebrow || hotspot.station,
+      title: hotspot.name,
+      secondary: [hotspot.station, hotspot.story].filter(Boolean).join(" · "),
+      links: hotspot.instagram
+        ? [{ href: hotspot.instagram, label: "Instagram" }]
+        : []
+    };
+  }
+
   function mountRitual() {
     const people = state.ritualHotspots.people;
     people.forEach((hotspot, index) => {
-      const person = HOUSE_DATA.circle.find((item) => item.id === hotspot.id) || hotspot;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ritual-person";
       btn.dataset.circle = hotspot.id;
+      btn.dataset.station = hotspot.id;
       btn.dataset.index = String(index);
-      btn.setAttribute("aria-label", person.name);
+      btn.setAttribute("aria-label", hotspot.name + ", " + hotspot.station);
+      btn.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch" || state.mobile) return;
+        previewStation(index);
+      });
       btn.addEventListener("click", (event) => {
         event.stopPropagation();
         selectPerson(index);
@@ -380,22 +436,25 @@
       hotspotsEl.appendChild(btn);
     });
     if (state.mobile) {
-      const kevin = people.find((p) => p.id === "kevin-gates");
+      const focusId = state.ritualHotspots.defaultFocus || "kevin-gates";
+      const focus = people.find((p) => p.id === focusId) || people[0];
       const view = stage.getBoundingClientRect();
       const width = view.height * (1280 / 720);
-      state.ritualPan = view.width / 2 - width * kevin.head.x;
+      state.ritualPan = view.width / 2 - width * focus.head.x;
     }
     applyRitualPan();
     bindRitualPan();
   }
 
+  let ritualPanBound = false;
   function bindRitualPan() {
-    if (!state.mobile) return;
+    if (ritualPanBound) return;
+    ritualPanBound = true;
     let startX = 0;
     let startPan = 0;
     let tracking = false;
     stage.addEventListener("pointerdown", function onDown(event) {
-      if (state.scene !== "the-ritual") return;
+      if (!state.mobile || state.scene !== "the-ritual") return;
       if (event.target.closest(".ritual-person, .back-link, .bwa-mono, .caption, .room-menu")) return;
       tracking = true;
       startX = event.clientX;
@@ -412,18 +471,23 @@
     });
   }
 
+  function previewStation(index) {
+    const hotspot = state.ritualHotspots.people[index];
+    if (!hotspot) return;
+    state.hintDone = true;
+    hint.hidden = true;
+    showCaption(stationCaption(hotspot));
+  }
+
   function selectPerson(index) {
-    state.circleIndex = index;
-    const person = HOUSE_DATA.circle[index];
-    const hotspot = state.ritualHotspots.people.find((p) => p.id === person.id);
-    fadeHint();
-    if (hotspot) centerPerson(hotspot);
-    showCaption({
-      eyebrow: person.eyebrow,
-      title: person.name,
-      secondary: person.role + " · " + person.body,
-      links: [{ href: person.instagram, label: "Instagram " + person.handle }]
-    });
+    const hotspot = state.ritualHotspots.people[index];
+    if (!hotspot) return;
+    const circleIndex = HOUSE_DATA.circle.findIndex((item) => item.id === hotspot.id);
+    state.circleIndex = circleIndex >= 0 ? circleIndex : index;
+    state.hintDone = true;
+    hint.hidden = true;
+    centerPerson(hotspot);
+    showCaption(stationCaption(hotspot));
     publishActive();
   }
 
@@ -619,7 +683,7 @@
       plateFor("hallway"),
       "assets/bwa-rack-room.jpg",
       "assets/brasi-crate-room.jpg",
-      "assets/ritual-circle-desktop.jpg"
+      plateFor("the-ritual")
     ].forEach((src) => {
       const img = new Image();
       img.src = src;

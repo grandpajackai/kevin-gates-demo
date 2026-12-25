@@ -64,7 +64,8 @@ button, a { font: inherit; color: inherit; }
 }
 
 .house.ritual-wide .plate-back,
-.house.ritual-wide .plate-front {
+.house.ritual-wide .plate-front,
+.house.ritual-wide .reel {
   object-fit: fill;
   width: auto;
   height: 100%;
@@ -445,6 +446,10 @@ button, a { font: inherit; color: inherit; }
   .caption { left: 6vw; }
   .view-all,
   .bwa-mono { right: 6vw; }
+  .caption {
+    max-width: calc(100vw - 12vw - 64px);
+    bottom: max(11%, calc(env(safe-area-inset-bottom) + 58px));
+  }
   .caption-title { font-size: clamp(28px, 8vw, 40px); }
 }
 

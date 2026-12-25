@@ -24,8 +24,15 @@
       this.idleToken = 0;
       this.epoch = 0;
       this.currentPlate = "";
+      this._queue = Promise.resolve();
       this._bindVideo(this.vidA);
       this._bindVideo(this.vidB);
+    }
+
+    _enqueue(work) {
+      const run = this._queue.then(work, work);
+      this._queue = run.catch(() => {});
+      return run;
     }
 
     _bindVideo(video) {
@@ -128,32 +135,57 @@
       });
     }
 
-    _waitForPaintedFrame(video) {
+    _waitForPaintedFrame(video, timeoutMs = 4000) {
       return new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        const timer = setTimeout(finish, timeoutMs);
+        const done = () => {
+          clearTimeout(timer);
+          finish();
+        };
         if (typeof video.requestVideoFrameCallback === "function") {
-          video.requestVideoFrameCallback(() => resolve());
+          video.requestVideoFrameCallback(() => done());
           return;
         }
         if (video.readyState >= 2) {
-          requestAnimationFrame(() => resolve());
+          requestAnimationFrame(() => done());
           return;
         }
-        video.addEventListener("loadeddata", () => resolve(), { once: true });
+        video.addEventListener("loadeddata", () => done(), { once: true });
       });
     }
 
     async _arm(video, src) {
+      return this._enqueue(() => this._armNow(video, src));
+    }
+
+    async _armNow(video, src) {
       video.pause();
-      video.removeAttribute("src");
-      video.load();
-      video.src = src;
       video.loop = false;
       video.muted = true;
-      video.load();
-      await this._waitForReady(video, 12000);
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute("playsinline", "");
+      video.setAttribute("webkit-playsinline", "");
+      if (video.getAttribute("src") !== src) {
+        video.src = src;
+        video.load();
+        await this._waitForReady(video, 12000);
+      } else if (video.readyState < 2) {
+        video.load();
+        await this._waitForReady(video, 12000);
+      }
       try {
         video.currentTime = 0;
       } catch (_) {}
+      if (video.readyState < 2 || video.videoWidth === 0) {
+        await this._waitForReady(video, 12000);
+      }
     }
 
     async _crossfadeTo(next, prev, epoch) {
@@ -198,11 +230,12 @@
       if (!this._alive(epoch)) return;
       await this._crossfadeTo(next, prev, epoch);
       try {
-        await playPromise;
+        await Promise.race([playPromise, wait(1600)]);
       } catch (_) {
         await next.play().catch(() => {});
       }
       if (!this._alive(epoch)) return;
+      if (next.paused && !next.ended) await next.play().catch(() => {});
       await this._waitForEnd(next);
       next.pause();
     }
@@ -213,7 +246,14 @@
           resolve();
           return;
         }
+        const duration = Number.isFinite(video.duration) ? video.duration : 8;
+        const timeoutMs = Math.max(2800, duration * 1000 + 1400);
+        const timer = setTimeout(() => {
+          video.removeEventListener("ended", onEnd);
+          resolve();
+        }, timeoutMs);
         const onEnd = () => {
+          clearTimeout(timer);
           video.removeEventListener("ended", onEnd);
           resolve();
         };
@@ -238,22 +278,31 @@
       const visible = Number(this.active.style.opacity) === 1 ? this.active : this.standby;
       const next = visible === this.vidA ? this.vidB : this.vidA;
       const prev = visible;
-      await this._arm(next, src);
-      if (!this._alive(epoch) || token !== this.idleToken) return;
-      next.style.opacity = "0";
-      await next.play().catch(() => {});
-      await this._waitForPaintedFrame(next);
-      if (!this._alive(epoch) || token !== this.idleToken) return;
-      if (Number(prev.style.opacity) === 1) {
-        await this._crossfadeTo(next, prev, epoch);
-      } else {
-        next.classList.add("is-active");
-        next.style.transition = `opacity ${FADE_MS}ms ease`;
-        next.style.opacity = "1";
-        this.active = next;
-        this.standby = prev;
+      try {
+        await this._arm(next, src);
+        if (!this._alive(epoch) || token !== this.idleToken) return;
+        next.style.opacity = "0";
+        next.muted = true;
+        next.playsInline = true;
+        await next.play();
+        await this._waitForPaintedFrame(next);
+        if (!this._alive(epoch) || token !== this.idleToken) return;
+        if (Number(prev.style.opacity) === 1) {
+          await this._crossfadeTo(next, prev, epoch);
+        } else {
+          next.classList.add("is-active");
+          next.style.transition = `opacity ${FADE_MS}ms ease`;
+          next.style.opacity = "1";
+          this.active = next;
+          this.standby = prev;
+        }
+        this._runIdleLoop(token, epoch);
+      } catch (_) {
+        if (!this._alive(epoch) || token !== this.idleToken) return;
+        this.stopIdle();
+        this._hideVideos(false);
+        if (plate) this.showPlateImmediate(plate);
       }
-      this._runIdleLoop(token, epoch);
     }
 
     async _runIdleLoop(token, epoch) {
