@@ -1,0 +1,118 @@
+{
+  "plate": "assets/ritual-circle-desktop.jpg",
+  "width": 1280,
+  "height": 720,
+  "wideOnMobile": true,
+  "defaultFocus": "kevin-gates",
+  "people": [
+    {
+      "id": "og-boobie-black",
+      "name": "OG Boobie Black",
+      "eyebrow": "NEW ORLEANS \u00b7 BWA",
+      "role": "Bread Winners' Association artist & inner circle",
+      "instagram": "https://www.instagram.com/ogboobieblack_bwa/",
+      "head": {
+        "x": 0.1719,
+        "y": 0.4583,
+        "px": [
+          220,
+          330
+        ]
+      },
+      "bbox": {
+        "x": 0.0266,
+        "y": 0.3694,
+        "w": 0.2484,
+        "h": 0.575,
+        "px": [
+          34,
+          266,
+          352,
+          680
+        ]
+      }
+    },
+    {
+      "id": "kevin-gates",
+      "name": "Kevin Gates",
+      "eyebrow": "BATON ROUGE, LA \u00b7 FOUNDER",
+      "role": "Bread Winners' Alumni founder, artist & architect of The Ritual",
+      "instagram": "https://www.instagram.com/iamkevingates/",
+      "spotify": "https://open.spotify.com/artist/1gPhS1zisyXr5dHTYZyiMe",
+      "head": {
+        "x": 0.4109,
+        "y": 0.4667,
+        "px": [
+          526,
+          336
+        ]
+      },
+      "bbox": {
+        "x": 0.2781,
+        "y": 0.3806,
+        "w": 0.2297,
+        "h": 0.425,
+        "px": [
+          356,
+          274,
+          650,
+          580
+        ]
+      }
+    },
+    {
+      "id": "bwa-ron",
+      "name": "BWA Ron",
+      "eyebrow": "BATON ROUGE \u00b7 OFFICIAL DJ",
+      "role": "Kevin Gates' younger brother & official BWA tour DJ",
+      "instagram": "https://www.instagram.com/bwa.ron/",
+      "head": {
+        "x": 0.6078,
+        "y": 0.475,
+        "px": [
+          778,
+          342
+        ]
+      },
+      "bbox": {
+        "x": 0.5125,
+        "y": 0.4,
+        "w": 0.2078,
+        "h": 0.3722,
+        "px": [
+          656,
+          288,
+          922,
+          556
+        ]
+      }
+    },
+    {
+      "id": "john-will",
+      "name": "John Will",
+      "eyebrow": "MANAGEMENT \u00b7 AUDIO ENGINEER",
+      "role": "Grammy-nominated mixing engineer, ~13-year confidant & manager",
+      "instagram": "https://www.instagram.com/iamjohnwill/",
+      "head": {
+        "x": 0.8141,
+        "y": 0.4694,
+        "px": [
+          1042,
+          338
+        ]
+      },
+      "bbox": {
+        "x": 0.7125,
+        "y": 0.3806,
+        "w": 0.2516,
+        "h": 0.6056,
+        "px": [
+          912,
+          274,
+          1234,
+          710
+        ]
+      }
+    }
+  ]
+}

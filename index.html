@@ -7,6 +7,9 @@
   <title>The House on the Stomach — Kevin Gates × BWA</title>
   <meta name="description" content="Walk into the South Baton Rouge house. BWA Supply, Brasi Tapes, and The Ritual.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23163226'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' fill='%23c6a45a' font-family='Georgia'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/world.css">
 </head>
 <body>
@@ -21,44 +24,41 @@
       <div class="room-layer" id="roomLayer"></div>
     </div>
 
-    <header class="topbar">
-      <button type="button" class="hairline-btn" id="backBtn" hidden>Back to Hallway</button>
-      <p class="place" id="placeLabel">South Baton Rouge</p>
-      <div class="top-actions">
-        <button type="button" class="hairline-btn" id="muteBtn" aria-pressed="false">Sound on</button>
-        <button type="button" class="hairline-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="bwaMenu">BWA</button>
-      </div>
-    </header>
+    <a class="back-link" id="backLink" href="#hallway" hidden>← The House</a>
+    <button type="button" class="view-all" id="viewAllBtn" hidden>View all 8</button>
+    <button type="button" class="bwa-mono" id="menuBtn" aria-haspopup="dialog" aria-controls="roomMenu">BWA</button>
+    <p class="hint" id="hint" hidden></p>
 
-    <p class="cue" id="cue" hidden></p>
+    <div id="caption" class="caption" hidden>
+      <p class="caption-eyebrow" id="captionEyebrow"></p>
+      <h2 class="caption-title" id="captionTitle"></h2>
+      <p class="caption-secondary" id="captionSecondary"></p>
+      <p class="caption-links" id="captionLinks"></p>
+    </div>
 
-    <nav class="bottombar" aria-label="House directory">
-      <a href="#exterior" data-go="exterior">Porch</a>
-      <a href="#hallway" data-go="hallway">Hallway</a>
-      <a href="#bwa-supply" data-go="bwa-supply">BWA Supply</a>
-      <a href="#brasi-tapes" data-go="brasi-tapes">Brasi Tapes</a>
-      <a href="#the-ritual" data-go="the-ritual">The Ritual</a>
-      <a class="walk-link" href="walkthrough/index.html">Walkthrough</a>
-    </nav>
-
-    <aside class="menu" id="bwaMenu" hidden>
-      <p class="menu-kicker">Bread Winners' Association</p>
-      <button type="button" data-go="exterior">Porch / Exterior</button>
+    <dialog class="room-menu" id="roomMenu">
+      <p class="room-menu-kicker">The House</p>
       <button type="button" data-go="hallway">Hallway</button>
       <button type="button" data-go="bwa-supply">BWA Supply</button>
       <button type="button" data-go="brasi-tapes">Brasi Tapes</button>
       <button type="button" data-go="the-ritual">The Ritual</button>
       <a href="walkthrough/index.html">Walkthrough</a>
-    </aside>
+      <button type="button" class="room-menu-close" id="menuClose">Close</button>
+    </dialog>
 
-    <div class="sheet" id="sheet" hidden>
-      <button type="button" class="sheet-close hairline-btn" id="sheetClose">Close</button>
-      <div class="sheet-body" id="sheetBody"></div>
-    </div>
+    <aside class="collection-drawer" id="collectionDrawer" hidden>
+      <div class="collection-head">
+        <p>BWA Supply</p>
+        <button type="button" id="drawerClose">Close</button>
+      </div>
+      <div class="collection-grid" id="collectionGrid"></div>
+    </aside>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/engine.js"></script>
+  <script src="js/rack.js"></script>
+  <script src="js/crate.js"></script>
   <script src="js/world.js"></script>
 </body>
 </html>

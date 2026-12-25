@@ -1,0 +1,114 @@
+{
+  "plate": "assets/bwa-rack-room.jpg",
+  "width": 1280,
+  "height": 720,
+  "rail": {
+    "start": [
+      452,
+      174
+    ],
+    "end": [
+      858,
+      200
+    ],
+    "yFormula": "174 + (x - 452) * 0.06404",
+    "slope": 0.06404
+  },
+  "mobileCrop": {
+    "left": 410,
+    "width": 470
+  },
+  "slotFormat": "[x, hookY, garmentHeight]",
+  "slots": [
+    [
+      492,
+      177,
+      356
+    ],
+    [
+      538,
+      180,
+      350
+    ],
+    [
+      584,
+      182,
+      344
+    ],
+    [
+      630,
+      185,
+      338
+    ],
+    [
+      676,
+      188,
+      332
+    ],
+    [
+      722,
+      191,
+      326
+    ],
+    [
+      768,
+      194,
+      320
+    ],
+    [
+      814,
+      197,
+      314
+    ]
+  ],
+  "garments": [
+    {
+      "slug": "bwa-winged-crest-hoodie",
+      "name": "BWA Winged Crest Hoodie",
+      "color": "Matte Black / Gold",
+      "image": "assets/merch-hanging/bwa-winged-crest-hoodie.webp"
+    },
+    {
+      "slug": "khaza-emerald-hoodie",
+      "name": "Khaza Signature Hoodie",
+      "color": "Emerald Green / Gold",
+      "image": "assets/merch-hanging/khaza-emerald-hoodie.webp"
+    },
+    {
+      "slug": "luca-brasi-vintage-tee",
+      "name": "Luca Brasi Vintage Tee",
+      "color": "Washed Charcoal / Gold",
+      "image": "assets/merch-hanging/luca-brasi-vintage-tee.webp"
+    },
+    {
+      "slug": "bwa-cream-crewneck",
+      "name": "Bread Winner Alumni Crew",
+      "color": "Bone Cream / Forest",
+      "image": "assets/merch-hanging/bwa-cream-crewneck.webp"
+    },
+    {
+      "slug": "bwa-tactical-work-jacket",
+      "name": "BWA Tactical Work Jacket",
+      "color": "Olive Duck / Brass",
+      "image": "assets/merch-hanging/bwa-tactical-work-jacket.webp"
+    },
+    {
+      "slug": "generals-tour-hoodie",
+      "name": "The Generals Tour Hoodie",
+      "color": "Washed Charcoal / Bone",
+      "image": "assets/merch-hanging/generals-tour-hoodie.webp"
+    },
+    {
+      "slug": "ceremony-burgundy-tee",
+      "name": "The Ceremony Heavy Tee",
+      "color": "Oxblood Burgundy / Gold",
+      "image": "assets/merch-hanging/ceremony-burgundy-tee.webp"
+    },
+    {
+      "slug": "bwa-tracksuit-zip",
+      "name": "BWA Tracksuit Zip",
+      "color": "Matte Black / Gold Piping",
+      "image": "assets/merch-hanging/bwa-tracksuit-zip.webp"
+    }
+  ]
+}
