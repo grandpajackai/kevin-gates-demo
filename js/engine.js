@@ -224,6 +224,8 @@
       const prev = this.active;
       await this._arm(next, src);
       if (!this._alive(epoch)) return;
+      next.loop = false;
+      next.autoplay = false;
       next.style.opacity = "0";
       const playPromise = next.play();
       await this._waitForPaintedFrame(next);
@@ -284,6 +286,12 @@
         next.style.opacity = "0";
         next.muted = true;
         next.playsInline = true;
+        next.autoplay = true;
+        next.loop = true;
+        next.setAttribute("muted", "");
+        next.setAttribute("playsinline", "");
+        next.setAttribute("autoplay", "");
+        next.setAttribute("loop", "");
         await next.play();
         await this._waitForPaintedFrame(next);
         if (!this._alive(epoch) || token !== this.idleToken) return;
@@ -296,7 +304,6 @@
           this.active = next;
           this.standby = prev;
         }
-        this._runIdleLoop(token, epoch);
       } catch (_) {
         if (!this._alive(epoch) || token !== this.idleToken) return;
         this.stopIdle();
