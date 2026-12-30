@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/world.css?v=8">
 </head>
 <body>
   <div id="house" class="house" data-scene="tattoo">
@@ -24,7 +24,7 @@
       <div class="room-layer" id="roomLayer"></div>
     </div>
 
-    <a class="back-link" id="backLink" href="#hallway" hidden>← The House</a>
+    <a class="back-link" id="backLink" href="#hallway" hidden>← Hallway</a>
     <button type="button" class="view-all" id="viewAllBtn" hidden>View all 8</button>
     <button type="button" class="bwa-mono" id="menuBtn" aria-haspopup="dialog" aria-controls="roomMenu">BWA</button>
     <p class="hint" id="hint" hidden></p>
@@ -38,6 +38,7 @@
 
     <dialog class="room-menu" id="roomMenu">
       <p class="room-menu-kicker">The House</p>
+      <button type="button" data-go="exterior">Exterior</button>
       <button type="button" data-go="hallway">Hallway</button>
       <button type="button" data-go="bwa-supply">BWA Supply</button>
       <button type="button" data-go="brasi-tapes">Brasi Tapes</button>
@@ -55,10 +56,10 @@
     </aside>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/rack.js"></script>
-  <script src="js/crate.js"></script>
-  <script src="js/world.js"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/engine.js?v=8"></script>
+  <script src="js/rack.js?v=8"></script>
+  <script src="js/crate.js?v=8"></script>
+  <script src="js/world.js?v=8"></script>
 </body>
 </html>

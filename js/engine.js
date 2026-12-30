@@ -1,7 +1,8 @@
-/* Paired double-buffered cinema engine.
-   The outgoing frame stays painted until the incoming clip has a decoded first frame.
-   Idle loops hand off across A/B buffers and always play forward.
-   A generation epoch cancels in-flight fades so a hallway reel can never cover a room. */
+/* Paired double-buffered cinema engine (Pass 8).
+   - Incoming video always fades IN on top (z-index 5) while outgoing stays at opacity 1 (z-index 4): zero black frames or midpoint bleed-through.
+   - Plates decode underneath before outgoing video dissolves out.
+   - Persistent video/image preloader keeps next-reachable clips warm so doors open immediately.
+   - Forward-only idle loops; generation epoch cancels stale transitions. */
 
 (function (global) {
   const FADE_MS = 420;
@@ -25,6 +26,8 @@
       this.epoch = 0;
       this.currentPlate = "";
       this._queue = Promise.resolve();
+      this._preloadedVideos = new Map();
+      this._preloadedImages = new Set();
       this._bindVideo(this.vidA);
       this._bindVideo(this.vidB);
     }
@@ -39,6 +42,7 @@
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
+      video.setAttribute("muted", "");
       video.setAttribute("playsinline", "");
       video.setAttribute("webkit-playsinline", "");
       video.preload = "auto";
@@ -50,18 +54,46 @@
       return epoch === this.epoch;
     }
 
-    async setPlate(src) {
+    _hasVisibleVideo() {
+      return [this.vidA, this.vidB].some((v) => Number(v.style.opacity) > 0.05);
+    }
+
+    preloadImage(src) {
+      if (!src || this._preloadedImages.has(src)) return Promise.resolve();
+      this._preloadedImages.add(src);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+    }
+
+    async preload(src) {
       if (!src) return;
-      if (src === this.currentPlate) {
-        this.plateBack.src = src;
-        this.plateBack.style.opacity = "1";
+      if (this._preloadedVideos.has(src)) return;
+      this._preloadedVideos.set(src, true);
+      try {
+        await fetch(src, { cache: "force-cache" }).then((r) => r.arrayBuffer());
+      } catch (_) {
+        /* Best-effort preload; playback will retry if needed. */
+      }
+    }
+
+    async setPlate(src, fadeMs = FADE_MS) {
+      if (!src) return;
+      const epoch = this.epoch;
+      if (src === this.currentPlate && Number(this.plateBack.style.opacity || 1) >= 0.99) {
+        this.plateFront.style.transition = "none";
         this.plateFront.style.opacity = "0";
         return;
       }
       await this._loadImage(this.plateFront, src);
-      this.plateFront.style.transition = `opacity ${FADE_MS}ms ease`;
+      if (!this._alive(epoch)) return;
+      this.plateFront.style.transition = `opacity ${fadeMs}ms ease`;
       this.plateFront.style.opacity = "1";
-      await wait(FADE_MS);
+      await wait(fadeMs);
+      if (!this._alive(epoch)) return;
       this.plateBack.src = src;
       this.plateBack.style.opacity = "1";
       this.plateFront.style.transition = "none";
@@ -69,9 +101,20 @@
       this.currentPlate = src;
     }
 
+    async setPlateBehindVideo(src) {
+      if (!src) return;
+      await this._loadImage(this.plateBack, src);
+      this.plateBack.style.opacity = "1";
+      this.plateFront.style.transition = "none";
+      this.plateFront.style.opacity = "0";
+      this.currentPlate = src;
+    }
+
     showPlateImmediate(src) {
+      if (!src) return;
       this.plateBack.src = src;
       this.plateBack.style.opacity = "1";
+      this.plateFront.style.transition = "none";
       this.plateFront.style.opacity = "0";
       this.currentPlate = src;
     }
@@ -82,24 +125,24 @@
           resolve();
           return;
         }
-        img.onload = () => resolve();
-        img.onerror = () => reject(new Error("plate failed: " + src));
+        const onLoad = () => {
+          img.removeEventListener("load", onLoad);
+          img.removeEventListener("error", onErr);
+          if (typeof img.decode === "function") {
+            img.decode().then(resolve, resolve);
+          } else {
+            resolve();
+          }
+        };
+        const onErr = () => {
+          img.removeEventListener("load", onLoad);
+          img.removeEventListener("error", onErr);
+          reject(new Error("plate failed: " + src));
+        };
+        img.addEventListener("load", onLoad);
+        img.addEventListener("error", onErr);
         img.src = src;
       });
-    }
-
-    async preload(src) {
-      if (!src) return;
-      const probe = document.createElement("video");
-      probe.muted = true;
-      probe.preload = "auto";
-      probe.src = src;
-      probe.load();
-      try {
-        await this._waitForReady(probe, 8000);
-      } catch (_) {
-        /* Preload is best-effort; playback will retry. */
-      }
     }
 
     _waitForReady(video, timeoutMs) {
@@ -153,10 +196,10 @@
           return;
         }
         if (video.readyState >= 2) {
-          requestAnimationFrame(() => done());
+          requestAnimationFrame(() => requestAnimationFrame(() => done()));
           return;
         }
-        video.addEventListener("loadeddata", () => done(), { once: true });
+        video.addEventListener("loadeddata", () => requestAnimationFrame(() => done()), { once: true });
       });
     }
 
@@ -167,11 +210,7 @@
     async _armNow(video, src) {
       video.pause();
       video.loop = false;
-      video.muted = true;
-      video.defaultMuted = true;
-      video.playsInline = true;
-      video.setAttribute("playsinline", "");
-      video.setAttribute("webkit-playsinline", "");
+      this._bindVideo(video);
       if (video.getAttribute("src") !== src) {
         video.src = src;
         video.load();
@@ -188,27 +227,35 @@
       }
     }
 
-    async _crossfadeTo(next, prev, epoch) {
+    /* Layer next ON TOP (is-entering, z-index 5) while prev stays at opacity 1 (is-active, z-index 4).
+       Zero midpoint transparency dip or background bleed-through. */
+    async _crossfadeTo(next, prev, epoch, fadeMs = FADE_MS) {
       if (!this._alive(epoch)) return false;
-      next.classList.add("is-active");
+      next.classList.remove("is-active");
+      next.classList.add("is-entering");
       next.style.transition = "none";
       next.style.opacity = "0";
-      prev.style.transition = `opacity ${FADE_MS}ms ease`;
-      await this._waitForPaintedFrame(next);
-      if (!this._alive(epoch)) {
-        this._hideVideos(false);
-        return false;
+      if (prev && prev !== next && Number(prev.style.opacity) > 0.05) {
+        prev.classList.remove("is-entering");
+        prev.classList.add("is-active");
+        prev.style.transition = "none";
+        prev.style.opacity = "1";
       }
-      next.style.transition = `opacity ${FADE_MS}ms ease`;
+      // Force reflow so opacity 0 is committed before transition starts
+      void next.offsetWidth;
+      next.style.transition = `opacity ${fadeMs}ms ease`;
       next.style.opacity = "1";
-      if (prev && prev !== next) prev.style.opacity = "0";
-      await wait(FADE_MS);
+      await wait(fadeMs + 16);
       if (!this._alive(epoch)) {
-        this._hideVideos(false);
+        next.classList.remove("is-entering");
         return false;
       }
+      next.classList.remove("is-entering");
+      next.classList.add("is-active");
       if (prev && prev !== next) {
-        prev.classList.remove("is-active");
+        prev.style.transition = "none";
+        prev.style.opacity = "0";
+        prev.classList.remove("is-active", "is-entering");
         prev.pause();
       }
       this.active = next;
@@ -216,21 +263,28 @@
       return true;
     }
 
-    async playCutscene(src, holdPlate) {
+    async playCutscene(src, optionsOrPlate) {
+      const opts = typeof optionsOrPlate === "string"
+        ? { holdPlate: optionsOrPlate }
+        : (optionsOrPlate || {});
       this.stopIdle();
       const epoch = ++this.epoch;
-      if (holdPlate) this.showPlateImmediate(holdPlate);
-      const next = this.standby;
+      if (opts.holdPlate && !this._hasVisibleVideo()) {
+        await this.setPlateBehindVideo(opts.holdPlate).catch(() => this.showPlateImmediate(opts.holdPlate));
+      }
       const prev = this.active;
+      const next = this.standby === prev ? (prev === this.vidA ? this.vidB : this.vidA) : this.standby;
       await this._arm(next, src);
       if (!this._alive(epoch)) return;
       next.loop = false;
       next.autoplay = false;
+      next.style.transition = "none";
       next.style.opacity = "0";
       const playPromise = next.play();
       await this._waitForPaintedFrame(next);
       if (!this._alive(epoch)) return;
-      await this._crossfadeTo(next, prev, epoch);
+      const enterFade = opts.enterFadeMs != null ? opts.enterFadeMs : 280;
+      await this._crossfadeTo(next, prev, epoch, enterFade);
       try {
         await Promise.race([playPromise, wait(1600)]);
       } catch (_) {
@@ -238,109 +292,95 @@
       }
       if (!this._alive(epoch)) return;
       if (next.paused && !next.ended) await next.play().catch(() => {});
-      await this._waitForEnd(next);
+      await this._waitForCutsceneEnd(next, epoch, opts);
       next.pause();
     }
 
-    _waitForEnd(video) {
+    _waitForCutsceneEnd(video, epoch, opts = {}) {
       return new Promise((resolve) => {
         if (video.ended) {
           resolve();
           return;
         }
-        const duration = Number.isFinite(video.duration) ? video.duration : 8;
-        const timeoutMs = Math.max(2800, duration * 1000 + 1400);
-        const timer = setTimeout(() => {
-          video.removeEventListener("ended", onEnd);
-          resolve();
-        }, timeoutMs);
-        const onEnd = () => {
+        const rawDur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 8;
+        const targetEnd = opts.stopAtSec ? Math.min(rawDur, opts.stopAtSec) : rawDur;
+        const leadSec = opts.nearEndLeadSec || 0.45;
+        let nearFired = false;
+        let settled = false;
+
+        const finish = () => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
+          clearInterval(poll);
           video.removeEventListener("ended", onEnd);
           resolve();
         };
+
+        const checkProgress = () => {
+          if (!this._alive(epoch)) {
+            finish();
+            return;
+          }
+          const t = video.currentTime || 0;
+          if (!nearFired && typeof opts.onNearEnd === "function" && t >= Math.max(0, targetEnd - leadSec)) {
+            nearFired = true;
+            opts.onNearEnd();
+          }
+          if (opts.stopAtSec && t >= opts.stopAtSec) {
+            finish();
+          }
+        };
+
+        const onEnd = () => {
+          if (!nearFired && typeof opts.onNearEnd === "function") {
+            nearFired = true;
+            opts.onNearEnd();
+          }
+          finish();
+        };
+
+        const timeoutMs = Math.max(2800, targetEnd * 1000 + 1800);
+        const timer = setTimeout(onEnd, timeoutMs);
+        const poll = setInterval(checkProgress, 40);
         video.addEventListener("ended", onEnd);
       });
     }
 
-    async playIdle(src, plate) {
+    async playIdle(src, plate, { fadeMs = FADE_MS } = {}) {
       this.stopIdle();
       const epoch = ++this.epoch;
-      if (plate) {
-        this.plateBack.src = plate;
-        this.plateBack.style.opacity = "1";
-        this.currentPlate = plate;
-      }
       if (!src) {
-        await this.dissolveToPlate(plate);
+        await this.dissolveToPlate(plate, fadeMs);
         return;
+      }
+      if (plate) {
+        // Keep current visual painted while decoding fallback plate behind videos
+        this.setPlateBehindVideo(plate).catch(() => {});
       }
       const token = ++this.idleToken;
       this.idleSrc = src;
-      const visible = Number(this.active.style.opacity) === 1 ? this.active : this.standby;
+      const visible = Number(this.active.style.opacity) > 0.05 ? this.active : this.standby;
       const next = visible === this.vidA ? this.vidB : this.vidA;
       const prev = visible;
       try {
         await this._arm(next, src);
         if (!this._alive(epoch) || token !== this.idleToken) return;
+        next.style.transition = "none";
         next.style.opacity = "0";
-        next.muted = true;
-        next.playsInline = true;
+        this._bindVideo(next);
         next.autoplay = true;
         next.loop = true;
-        next.setAttribute("muted", "");
-        next.setAttribute("playsinline", "");
         next.setAttribute("autoplay", "");
         next.setAttribute("loop", "");
         await next.play();
         await this._waitForPaintedFrame(next);
         if (!this._alive(epoch) || token !== this.idleToken) return;
-        if (Number(prev.style.opacity) === 1) {
-          await this._crossfadeTo(next, prev, epoch);
-        } else {
-          next.classList.add("is-active");
-          next.style.transition = `opacity ${FADE_MS}ms ease`;
-          next.style.opacity = "1";
-          this.active = next;
-          this.standby = prev;
-        }
+        await this._crossfadeTo(next, prev, epoch, fadeMs);
       } catch (_) {
         if (!this._alive(epoch) || token !== this.idleToken) return;
         this.stopIdle();
-        this._hideVideos(false);
-        if (plate) this.showPlateImmediate(plate);
-      }
-    }
-
-    async _runIdleLoop(token, epoch) {
-      while (token === this.idleToken && this.idleSrc && this._alive(epoch)) {
-        const current = this.active;
-        const next = this.standby;
-        const duration = current.duration || 0;
-        if (!duration || Number.isNaN(duration)) {
-          await wait(120);
-          continue;
-        }
-        const remain = duration - current.currentTime;
-        if (remain > 0.38) {
-          await wait(Math.min(180, remain * 400));
-          continue;
-        }
-        try {
-          await this._arm(next, this.idleSrc);
-          if (token !== this.idleToken || !this._alive(epoch)) return;
-          await next.play();
-          await this._waitForPaintedFrame(next);
-          if (token !== this.idleToken || !this._alive(epoch)) return;
-          await this._crossfadeTo(next, current, epoch);
-        } catch (_) {
-          if (token !== this.idleToken || !this._alive(epoch)) return;
-          try {
-            current.currentTime = 0;
-            await current.play();
-          } catch (__) {}
-          await wait(200);
-        }
+        await this.dissolveToPlate(plate, fadeMs);
       }
     }
 
@@ -362,15 +402,34 @@
         video.pause();
         video.style.transition = "none";
         video.style.opacity = "0";
-        video.classList.remove("is-active");
+        video.classList.remove("is-active", "is-entering");
       });
     }
 
-    async dissolveToPlate(src) {
-      this.holdLastFrame();
-      this._hideVideos();
-      await this.setPlate(src);
-      this._hideVideos();
+    /* Decode destination plate underneath, then smoothly dissolve outgoing video away (or crossfade plateFront over plateBack).
+       Zero black frames, zero old-plate flash. */
+    async dissolveToPlate(src, fadeMs = FADE_MS) {
+      this.stopIdle();
+      const epoch = ++this.epoch;
+      if (!src) return;
+      const hasVid = this._hasVisibleVideo();
+      if (hasVid) {
+        await this.setPlateBehindVideo(src).catch(() => this.showPlateImmediate(src));
+        if (!this._alive(epoch)) return;
+        [this.vidA, this.vidB].forEach((v) => {
+          if (Number(v.style.opacity) > 0.05) {
+            v.style.transition = `opacity ${fadeMs}ms ease`;
+            v.style.opacity = "0";
+          }
+        });
+        await wait(fadeMs + 16);
+        if (!this._alive(epoch)) return;
+        this._hideVideos(false);
+      } else {
+        await this.setPlate(src, fadeMs).catch(() => this.showPlateImmediate(src));
+        if (!this._alive(epoch)) return;
+        this._hideVideos(false);
+      }
     }
   }
 
