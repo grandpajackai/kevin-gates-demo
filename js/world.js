@@ -1,5 +1,5 @@
 (function () {
-  const ASSET_VER = "9";
+  const ASSET_VER = "10";
   const house = document.getElementById("house");
   const stage = document.getElementById("stage");
   const hotspotsEl = document.getElementById("hotspots");
@@ -261,8 +261,20 @@
     captionTitle.textContent = title || "";
     captionSecondary.textContent = secondary || "";
     captionLinks.innerHTML = (links || [])
-      .map((link) => `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label}</a>`)
+      .map((link) => link.action
+        ? `<button type="button" class="linkish" data-action="${link.action}">${link.label}</button>`
+        : `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${link.label}</a>`)
       .join("");
+    captionLinks.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (btn.dataset.action === "return-rack" && rack.inspectIndex >= 0) {
+          rack.returnGarment(rack.garments[rack.inspectIndex].slot);
+          updateBackLabel();
+        }
+      });
+    });
     updateBackLabel();
   }
 
@@ -373,6 +385,35 @@
     el.style.height = clamped.height + "px";
   }
 
+  async function revealSupplyMatched() {
+    const plate = plateFor("bwa-supply");
+    await engine.preloadImage(plate);
+    await engine.setPlateBehindVideo(plate).catch(() => {});
+    roomLayer.classList.add("is-held");
+    try {
+      await mountSupply();
+    } catch (err) {
+      roomLayer.classList.remove("is-held");
+      throw err;
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    engine.holdLastFrame();
+    engine._hideVideos();
+    state.scene = "bwa-supply";
+    updateChrome();
+    // Drop the hold with transitions off so the already-painted rack appears
+    // in the same frame as the room plate, instead of fading in afterward.
+    roomLayer.classList.add("no-fade");
+    roomLayer.classList.remove("is-held");
+    void roomLayer.offsetWidth;
+    requestAnimationFrame(() => roomLayer.classList.remove("no-fade"));
+    setRoomHint("bwa-supply");
+    history.pushState({ scene: "bwa-supply" }, "", "#bwa-supply");
+    window.__HOUSE_READY__ = true;
+    publishActive();
+    preloadNextFor("bwa-supply");
+  }
+
   async function settle(scene, { historyMode = "push", smooth = true, alreadyMounted = false, fadeMs = 420 } = {}) {
     state.scene = scene;
     updateChrome();
@@ -480,7 +521,10 @@
           eyebrow: "BWA Supply",
           title: item.name,
           secondary: item.color + " · " + item.note,
-          links: []
+          links: [
+            { href: item.shop || "https://kevingatesmerch.com/shop", label: "Shop" },
+            { action: "return-rack", label: "Return to rack" }
+          ]
         });
         publishActive();
       },
@@ -789,6 +833,16 @@
         });
         if (mountPromise) await mountPromise;
         await settle(id, { smooth: true, alreadyMounted: preMounted, fadeMs: 420 });
+        return;
+      }
+
+      if (state.mobile && id === "bwa-supply") {
+        // Phones and tablets have no BWA walk-in clip. A crossfade left the
+        // hallway (and the BRASI TAPES door) ghosted over the rack room while
+        // the garments were still unmounted. Hold the hallway fully opaque,
+        // decode the rack plate underneath and mount the garments hidden, then
+        // swap in one frame: no black frame and no double image.
+        await revealSupplyMatched();
         return;
       }
 

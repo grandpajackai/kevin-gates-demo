@@ -535,3 +535,42 @@ button, a {
 @media (prefers-reduced-motion: reduce) {
   .grain { display: none; }
 }
+
+
+/* Pass 10: garment inspect defocuses the filmed room, matching the Benny boutique. */
+.plate, .reel, canvas.rack-canvas {
+  transition: filter 0.45s ease;
+}
+.house.is-inspecting .plate,
+.house.is-inspecting .reel {
+  filter: blur(8px) brightness(0.55);
+  transform: scale(1.045);
+}
+.house.is-inspecting canvas.rack-canvas {
+  filter: blur(7px) brightness(0.55) saturate(0.8);
+}
+
+.room-layer.is-held {
+  opacity: 0;
+  transition: none;
+}
+
+.caption-links button.linkish {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 4px 8px 0;
+  appearance: none;
+  background: none;
+  border: 0;
+  color: #f6efe4;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  font-size: 13px;
+  cursor: pointer;
+  pointer-events: auto;
+  text-shadow: 0 2px 9px rgba(0, 0, 0, 0.96), 0 1px 24px rgba(5, 3, 1, 0.94);
+}
+
+.room-layer.no-fade { transition: none; }

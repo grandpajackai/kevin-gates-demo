@@ -224,6 +224,7 @@
     unmount() {
       this.running = false;
       this.mounted = false;
+      document.getElementById("house").classList.remove("is-inspecting");
       if (this.wrap && this.wrap.parentNode) this.wrap.parentNode.removeChild(this.wrap);
       this.wrap = null;
       window.removeEventListener("resize", this._onResize);
@@ -317,10 +318,13 @@
       }
       const screen = this.toScreen(x, y);
       const hookScreen = this.toScreen(g.hookX, g.hookY);
-      const inspectH = Math.min(this.viewH * 0.72, g.height * this.plateMap().scale * 1.18);
+      // Hero size matches the Benny boutique inspect: 72% of the view height on
+      // wide screens, 62% on phones and portrait tablets.
+      const portrait = this.mobile || this.viewH > this.viewW;
+      const inspectH = this.viewH * (portrait ? 0.62 : 0.72);
       const inspectScale = inspectH / (g.height * this.plateMap().scale);
-      const cx = this.viewW * 0.54;
-      const cy = this.viewH * 0.16;
+      const cx = this.viewW * (portrait ? 0.5 : 0.54);
+      const cy = this.viewH * (portrait ? 0.13 : 0.12);
       return {
         x: lerp(screen.x, cx + (screen.x - hookScreen.x) * inspectScale, inspect),
         y: lerp(screen.y, cy + (screen.y - hookScreen.y) * inspectScale, inspect),
@@ -558,7 +562,8 @@
         g.targetYaw = i === index ? 0 : REST_YAW;
         g.twist = 0;
       });
-      this.canvas.style.filter = "blur(7px) brightness(0.52)";
+      this.canvas.style.filter = "blur(7px) brightness(0.55) saturate(0.8)";
+      document.getElementById("house").classList.add("is-inspecting");
       this.onSelect(this.items[index], index);
       this.publish();
     }
@@ -568,6 +573,7 @@
       const index = this.inspectIndex;
       this.inspectIndex = -1;
       this.canvas.style.filter = "";
+      document.getElementById("house").classList.remove("is-inspecting");
       this.garments.forEach((g) => {
         g.targetInspect = 0;
         g.targetYaw = REST_YAW;
