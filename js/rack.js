@@ -117,6 +117,10 @@
       this.lift = 0;
       this.twist = 0;
       this.vx = 0;
+      this.phase = index * 1.73;
+      this.swing = 0;
+      this.swingVel = 0;
+      this.prevHookX = slot[0];
       this.points = [];
       this.prev = [];
       for (let r = 0; r < ROWS; r += 1) {
@@ -292,9 +296,25 @@
       const localY = v * g.height;
       const cos = Math.cos(yaw);
       const sin = Math.sin(yaw);
-      const x = g.hookX + localX * cos;
-      const y = g.hookY + localY - g.lift * 18;
-      const z = localX * sin;
+      // Wooden hanger and shoulders stay rigid. Fabric below the shoulders sways,
+      // matching the Benny boutique cloth: ambient drift plus swing from rail motion.
+      const f = smootherstep((v - 0.17) / 0.83);
+      const sleeve = (u < 0.18 || u > 0.82) ? 1.15 : 1;
+      const t = this.time || 0;
+      const ambient = Math.sin(t * 1.25 + (g.phase || 0) - v * 1.8) * 0.0045
+        + Math.sin(t * 0.73 + (g.phase || 0) * 1.3 + u * 3) * 0.0025;
+      const ox = f * f * ((g.swing || 0) * sleeve + ambient) * width;
+      const oz = f * Math.sin(t * 1.1 + (g.phase || 0) + u * 4) * 0.006 * width;
+      let x = g.hookX + localX * cos + ox;
+      let y = g.hookY + localY - g.lift * 18 - Math.abs(ox) * 0.025 * f;
+      const z = localX * sin + oz;
+      const swing = (g.swing || 0) * 0.22 * (1 - inspect);
+      if (swing) {
+        const dx = x - g.hookX;
+        const dy = y - g.hookY;
+        x = g.hookX + dx * Math.cos(swing) + dy * Math.sin(swing);
+        y = g.hookY + dy * Math.cos(swing) - dx * Math.sin(swing);
+      }
       const screen = this.toScreen(x, y);
       const hookScreen = this.toScreen(g.hookX, g.hookY);
       const inspectH = Math.min(this.viewH * 0.72, g.height * this.plateMap().scale * 1.18);
@@ -573,6 +593,7 @@
     }
 
     stepPhysics() {
+      this.time = (this.time || 0) + DT;
       this.garments.forEach((g, index) => {
         const slot = this.geometry.slots[g.slot];
         if (this.slideIndex !== index) {
@@ -584,6 +605,12 @@
         g.hookY = lerp(g.hookY, slot[1] - g.lift * 10, 0.18);
         g.yaw = lerp(g.yaw, g.targetYaw, 0.12);
         g.inspect = lerp(g.inspect, g.targetInspect, 0.12);
+
+        const hookDelta = g.hookX - (g.prevHookX == null ? g.hookX : g.prevHookX);
+        g.prevHookX = g.hookX;
+        g.swingVel = (g.swingVel || 0) - hookDelta * 0.045;
+        g.swingVel += (-(g.swing || 0) * 32 - (g.swingVel || 0) * 5.2) * DT;
+        g.swing = clamp((g.swing || 0) + g.swingVel * DT, -0.10, 0.10);
 
         if (this.slideIndex >= 0 && this.slideIndex !== index) {
           this.separateNeighbors(this.slideIndex);
@@ -618,7 +645,6 @@
             p.z = lerp(p.z, rest.z, follow);
             if (sleeve) {
               p.x += (rest.x - p.x) * 0.02;
-              p.y += Math.sin((performance.now() / 700) + c + index) * 0.04;
             }
           }
         }

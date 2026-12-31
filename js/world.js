@@ -1,5 +1,5 @@
 (function () {
-  const ASSET_VER = "8";
+  const ASSET_VER = "9";
   const house = document.getElementById("house");
   const stage = document.getElementById("stage");
   const hotspotsEl = document.getElementById("hotspots");
@@ -34,7 +34,9 @@
     muted: true,
     navToken: 0,
     hintDone: false,
-    ritualPan: 0
+    ritualPan: 0,
+    hallAnchor: null,
+    hallDragged: false
   };
 
   const rack = new BwaRack();
@@ -72,6 +74,29 @@
     return state.mobile ? { w: 720, h: 1280 } : { w: 1280, h: 720 };
   }
 
+  function defaultHallAnchor(view) {
+    // Must match the hallway object-position rules in world.css.
+    const aspect = view.width / Math.max(1, view.height);
+    if (!state.mobile && view.width >= 821 && aspect >= 4 / 3) return 0.82;
+    if (state.mobile && view.width <= 680) return 0.64;
+    return 0.5;
+  }
+
+  function hallwayMetrics() {
+    const view = stage.getBoundingClientRect();
+    const media = state.mobile ? { w: 720, h: 1280 } : { w: 1280, h: 720 };
+    const scale = Math.max(view.width / media.w, view.height / media.h);
+    const width = media.w * scale;
+    const height = media.h * scale;
+    return { view, width, height, scale, overflow: Math.max(0, width - view.width) };
+  }
+
+  function hallAnchor() {
+    const view = stage.getBoundingClientRect();
+    if (state.hallAnchor == null) state.hallAnchor = defaultHallAnchor(view);
+    return Math.max(0, Math.min(1, state.hallAnchor));
+  }
+
   function coverRect() {
     const view = stage.getBoundingClientRect();
     const media = mediaSize();
@@ -79,10 +104,7 @@
     const width = media.w * scale;
     const height = media.h * scale;
     let anchorX = 0.5;
-    if (state.scene === "hallway") {
-      if (!state.mobile) anchorX = 0.82;
-      else if (view.width <= 680) anchorX = 0.64;
-    }
+    if (state.scene === "hallway") anchorX = hallAnchor();
     return {
       left: (view.width - width) * anchorX,
       top: (view.height - height) / 2,
@@ -90,6 +112,38 @@
       height,
       scale
     };
+  }
+
+  function mediaEls() {
+    return [
+      document.getElementById("plateBack"),
+      document.getElementById("plateFront"),
+      document.getElementById("vidA"),
+      document.getElementById("vidB")
+    ];
+  }
+
+  function applyHallFraming() {
+    const els = mediaEls();
+    if (state.scene !== "hallway") {
+      els.forEach((el) => { if (el) el.style.objectPosition = ""; });
+      house.classList.remove("hallway-pan");
+      return;
+    }
+    const anchor = hallAnchor();
+    const pct = (anchor * 100).toFixed(3) + "% 50%";
+    els.forEach((el) => { if (el) el.style.objectPosition = pct; });
+    const m = hallwayMetrics();
+    house.classList.toggle("hallway-pan", m.overflow > 8);
+  }
+
+  function placeHallwayHotspots() {
+    if (state.scene !== "hallway") return;
+    const doors = doorwayMap();
+    hotspotsEl.querySelectorAll("[data-door]").forEach((btn) => {
+      const zone = doors[btn.dataset.door];
+      if (zone) applyBox(btn, zone);
+    });
   }
 
   function plateFor(scene) {
@@ -106,7 +160,7 @@
       : scene === "exterior"
         ? "exterior-arrival"
         : "tattoo-opening";
-    return `assets/${pack()}/plates/${key}.png`;
+    return `assets/${pack()}/plates/${key}.png?v=${ASSET_VER}`;
   }
 
   function idleFor(scene) {
@@ -123,11 +177,11 @@
   function clip(name) {
     if (state.mobile) {
       const mobilePath = `assets/mobile/clips/${name}.mp4`;
-      if (name === "cutscene-arrival-to-hub") return mobilePath;
+      if (name === "cutscene-arrival-to-hub") return `${mobilePath}?v=${ASSET_VER}`;
       if (name === "idle-hallway-hub") return `${mobilePath}?v=${ASSET_VER}`;
       return null;
     }
-    return `assets/desktop/clips/${name}.mp4`;
+    return `assets/desktop/clips/${name}.mp4?v=${ASSET_VER}`;
   }
 
   function preloadNextFor(scene) {
@@ -251,6 +305,10 @@
 
   function updateChrome() {
     house.dataset.scene = state.scene;
+    if (state.scene !== "hallway") {
+      state.hallAnchor = null;
+      applyHallFraming();
+    }
     const inRoom = ["bwa-supply", "brasi-tapes", "the-ritual"].includes(state.scene);
     backLink.hidden = !(inRoom || state.scene === "hallway" || state.scene === "exterior");
     updateBackLabel();
@@ -289,6 +347,11 @@
 
   function clampBoxToStage(x, y, w, h) {
     const view = stage.getBoundingClientRect();
+    // A doorway that is entirely off to one side must stay off-stage.
+    // Pulling it inward would park it on top of a different door.
+    if (state.scene === "hallway" && (x + w <= 1 || x >= view.width - 1)) {
+      return { left: x, top: y, width: w, height: h };
+    }
     const left = Math.max(0, Math.min(view.width - 44, x));
     const top = Math.max(0, Math.min(view.height - 44, y));
     const right = Math.max(left + 44, Math.min(view.width, x + w));
@@ -390,6 +453,8 @@
   }
 
   function mountHallway() {
+    if (state.hallAnchor == null) state.hallAnchor = defaultHallAnchor(stage.getBoundingClientRect());
+    applyHallFraming();
     const doors = doorwayMap();
     Object.entries(doors).forEach(([id, zone]) => {
       const btn = document.createElement("button");
@@ -674,7 +739,35 @@
         return;
       }
 
-      if (src && (id === "bwa-supply" || id === "brasi-tapes")) {
+      if (src && id === "bwa-supply") {
+        // The BWA walk-in passes the open BWA Supply doorway on the left, then
+        // continues toward the BRASI TAPES door before turning back into BWA.
+        // Stop while the open BWA doorway is still the door in view, and dissolve
+        // into the BWA Supply rack room from there.
+        let preMounted = false;
+        let mountPromise = null;
+        await engine.playCutscene(src, {
+          holdPlate: plateFor("hallway"),
+          stopAtSec: 0.78,
+          nearEndLeadSec: 0.28,
+          onNearEnd: () => {
+            if (preMounted) return;
+            preMounted = true;
+            roomLayer.classList.add("is-fading-in");
+            engine.setPlateBehindVideo(plateFor(id)).catch(() => {});
+            mountPromise = mountSupply().then(() => {
+              requestAnimationFrame(() => {
+                roomLayer.classList.remove("is-fading-in");
+              });
+            });
+          }
+        });
+        if (mountPromise) await mountPromise;
+        await settle(id, { smooth: true, alreadyMounted: preMounted, fadeMs: 520 });
+        return;
+      }
+
+      if (src && id === "brasi-tapes") {
         // Pre-mount rack/crate silently before the final frames of the walk-in clip and fade in smoothly: zero pop-in!
         let preMounted = false;
         let mountPromise = null;
@@ -761,6 +854,50 @@
     if (state.scene === "exterior") await goTo("tattoo");
   }
 
+
+  function bindHallPan() {
+    let startX = 0;
+    let startAnchor = 0.5;
+    let tracking = false;
+    let moved = false;
+    stage.addEventListener("pointerdown", (event) => {
+      if (state.scene !== "hallway" || state.busy) return;
+      if (event.target.closest(".back-link, .bwa-mono, .caption, .room-menu, .view-all")) return;
+      const m = hallwayMetrics();
+      if (m.overflow <= 8) return;
+      tracking = true;
+      moved = false;
+      startX = event.clientX;
+      startAnchor = hallAnchor();
+    });
+    window.addEventListener("pointermove", (event) => {
+      if (!tracking || state.scene !== "hallway") return;
+      const dx = event.clientX - startX;
+      if (!moved && Math.abs(dx) < 8) return;
+      moved = true;
+      state.hallDragged = true;
+      const m = hallwayMetrics();
+      if (m.overflow <= 1) return;
+      state.hallAnchor = Math.max(0, Math.min(1, startAnchor - dx / m.overflow));
+      applyHallFraming();
+      placeHallwayHotspots();
+      fadeHint();
+    });
+    window.addEventListener("pointerup", () => {
+      tracking = false;
+      if (moved) {
+        setTimeout(() => { state.hallDragged = false; }, 0);
+      }
+    });
+    window.addEventListener("pointercancel", () => { tracking = false; state.hallDragged = false; });
+    hotspotsEl.addEventListener("click", (event) => {
+      if (!state.hallDragged) return;
+      event.preventDefault();
+      event.stopPropagation();
+      state.hallDragged = false;
+    }, true);
+  }
+
   function bindChrome() {
     backLink.addEventListener("click", (event) => {
       event.preventDefault();
@@ -804,6 +941,7 @@
         if (nextIdle) engine.playIdle(nextIdle, nextPlate);
         else engine.dissolveToPlate(nextPlate, 200);
       }
+      if (state.scene === "hallway") state.hallAnchor = null;
       if (["exterior", "hallway", "bwa-supply", "brasi-tapes", "the-ritual"].includes(state.scene)) {
         clearLayers();
         mountSceneUI(state.scene);
@@ -825,6 +963,7 @@
     state.crateGeometry = crateGeometry;
     state.ritualHotspots = ritualHotspots;
     bindChrome();
+    bindHallPan();
 
     const params = new URLSearchParams(location.search);
     const requested = params.get("scene") || (location.hash ? location.hash.slice(1) : "");
