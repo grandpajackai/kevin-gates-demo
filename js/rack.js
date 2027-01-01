@@ -321,10 +321,10 @@
       // Hero size matches the Benny boutique inspect: 72% of the view height on
       // wide screens, 62% on phones and portrait tablets.
       const portrait = this.mobile || this.viewH > this.viewW;
-      const inspectH = this.viewH * (portrait ? 0.62 : 0.72);
+      const inspectH = this.viewH * (portrait ? 0.48 : 0.72);
       const inspectScale = inspectH / (g.height * this.plateMap().scale);
       const cx = this.viewW * (portrait ? 0.5 : 0.54);
-      const cy = this.viewH * (portrait ? 0.13 : 0.12);
+      const cy = this.viewH * (portrait ? 0.10 : 0.12);
       return {
         x: lerp(screen.x, cx + (screen.x - hookScreen.x) * inspectScale, inspect),
         y: lerp(screen.y, cy + (screen.y - hookScreen.y) * inspectScale, inspect),

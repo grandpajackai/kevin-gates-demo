@@ -1,5 +1,5 @@
 (function () {
-  const ASSET_VER = "10";
+  const ASSET_VER = "11";
   const house = document.getElementById("house");
   const stage = document.getElementById("stage");
   const hotspotsEl = document.getElementById("hotspots");
@@ -300,7 +300,7 @@
     if (state.scene === "bwa-supply" && rack.inspectIndex >= 0) {
       backLink.textContent = "← Rack";
       backLink.setAttribute("href", "#bwa-supply");
-    } else if (state.scene === "brasi-tapes" && crate.liftIndex >= 0) {
+    } else if (state.scene === "brasi-tapes" && crate.liftIndex >= 0 && crate.liftTarget > 0) {
       backLink.textContent = "← Crate";
       backLink.setAttribute("href", "#brasi-tapes");
     } else if (inRoom) {
@@ -887,13 +887,9 @@
       updateBackLabel();
       return;
     }
-    if (state.scene === "brasi-tapes" && crate.liftIndex >= 0) {
+    if (state.scene === "brasi-tapes" && crate.liftIndex >= 0 && crate.liftTarget > 0) {
       crate.close();
       updateBackLabel();
-      return;
-    }
-    if (!caption.hidden && state.scene === "the-ritual") {
-      hideCaption();
       return;
     }
     if (state.busy) return;

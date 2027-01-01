@@ -574,3 +574,23 @@ button, a {
 }
 
 .room-layer.no-fade { transition: none; }
+
+/* Pass 11 polish: crisp dialog backdrop and unboxed mobile Ritual legibility feather */
+.room-menu::backdrop {
+  background: rgba(7, 6, 5, 0.76);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 680px) {
+  .house[data-scene="the-ritual"]:has(.caption:not([hidden]))::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 44%;
+    background: linear-gradient(to top, rgba(10, 8, 6, 0.82) 0%, rgba(10, 8, 6, 0.42) 55%, transparent 100%);
+    pointer-events: none;
+    z-index: 15;
+  }
+}
