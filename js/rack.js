@@ -74,6 +74,71 @@
     }
   `;
 
+  const INSPECT_FS = `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform sampler2D uTex;
+    uniform float uBack;
+    uniform vec3 uBackColor;
+    uniform float uDim;
+    uniform float uWarm;
+    uniform vec2 uTilt;
+    uniform float uTime;
+    out vec4 outColor;
+    void main() {
+      vec4 tex = texture(uTex, vUv);
+      if (tex.a < 0.04) discard;
+      vec3 rgb = tex.rgb;
+      if (uBack > 0.5) {
+        float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+        float hanger = 1.0 - step(0.20, vUv.y);
+        vec3 cloth = uBackColor * (0.55 + luma * 0.55);
+        rgb = mix(cloth, rgb, hanger);
+      }
+      // Warm overhead parlor key light matching the Louisiana manor sconce & window light
+      vec2 keyPos = vec2(0.48 + uTilt.x * 0.22, 0.08 + uTilt.y * 0.10);
+      float distKey = length((vUv - keyPos) * vec2(0.85, 1.18));
+      float keyLight = 0.84 + 0.32 * exp(-distKey * distKey * 1.9);
+
+      // Cylindrical torso/sleeve volume & subtle cloth-drape shading
+      float cx = (vUv.x - 0.5) * 2.0;
+      float drapeWave = sin(vUv.x * 19.0 + uTilt.x * 2.8 + uTime * 0.9) * 0.028 * smoothstep(0.18, 0.85, vUv.y);
+      float cylNormal = sqrt(max(0.08, 1.0 - cx * cx * 0.52));
+      float lightDirX = clamp(cx * (0.18 + uTilt.x * 0.55), -0.35, 0.35);
+
+      // Grazing warm rim highlight along shoulders and sleeves
+      float edgeDist = abs(cx);
+      float rim = pow(clamp((edgeDist - 0.48) / 0.52, 0.0, 1.0), 2.1) * (1.0 - vUv.y * 0.45) * 0.22;
+
+      // Subtle anisotropic cotton/fleece specular sheen
+      float specPos = 0.46 + uTilt.x * 0.36;
+      float spec = exp(-pow((vUv.x - specPos) * 3.8, 2.0)) * exp(-pow((vUv.y - 0.30) * 2.9, 2.0)) * 0.10;
+
+      // Soft bottom hem ambient occlusion
+      float hemAO = 1.0 - smoothstep(0.76, 1.0, vUv.y) * 0.13;
+
+      vec3 warmKey = vec3(1.05, 0.98, 0.89) * uWarm;
+      vec3 rimTint = vec3(1.08, 0.94, 0.74);
+      vec3 lit = rgb * warmKey * (keyLight * (0.86 + 0.18 * cylNormal + drapeWave - lightDirX * 0.18)) * hemAO * uDim;
+      lit += rimTint * rim * (0.35 + dot(rgb, vec3(0.33))) + vec3(1.0, 0.96, 0.90) * spec;
+
+      outColor = vec4(clamp(lit, 0.0, 1.0), tex.a);
+    }
+  `;
+
+  const SHADOW_FS = `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    uniform sampler2D uTex;
+    uniform float uAlpha;
+    out vec4 outColor;
+    void main() {
+      float a = texture(uTex, vUv).a;
+      if (a < 0.04) discard;
+      outColor = vec4(0.015, 0.01, 0.006, a * uAlpha);
+    }
+  `;
+
   function loadImage(src) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -176,7 +241,12 @@
       if (!this.gl || !this.glFront) throw new Error("WebGL2 unavailable");
 
       this.prog = program(this.gl, VS, FS);
-      this.progFront = program(this.glFront, VS, FS);
+      this.progFront = program(this.glFront, VS, INSPECT_FS);
+      this.shadowProgFront = program(this.glFront, VS, SHADOW_FS);
+      this.hoverTiltX = 0;
+      this.hoverTiltY = 0;
+      this.targetTiltX = 0;
+      this.targetTiltY = 0;
       this.buffers = this.makeBuffers(this.gl);
       this.buffersFront = this.makeBuffers(this.glFront);
 
@@ -600,6 +670,8 @@
 
     stepPhysics() {
       this.time = (this.time || 0) + DT;
+      this.hoverTiltX = lerp(this.hoverTiltX || 0, this.inspectIndex >= 0 ? (this.targetTiltX || 0) : 0, 0.08);
+      this.hoverTiltY = lerp(this.hoverTiltY || 0, this.inspectIndex >= 0 ? (this.targetTiltY || 0) : 0, 0.08);
       this.garments.forEach((g, index) => {
         const slot = this.geometry.slots[g.slot];
         if (this.slideIndex !== index) {
@@ -675,6 +747,10 @@
       gl.uniform2f(gl.getUniformLocation(prog, "uView"), this.viewW, this.viewH);
       gl.uniform1f(gl.getUniformLocation(prog, "uDim"), dim);
       gl.uniform1f(gl.getUniformLocation(prog, "uWarm"), 1.0);
+      const uTiltLoc = gl.getUniformLocation(prog, "uTilt");
+      if (uTiltLoc) gl.uniform2f(uTiltLoc, (this.hoverTiltX || 0) + (g.twist || 0) * 0.8, this.hoverTiltY || 0);
+      const uTimeLoc = gl.getUniformLocation(prog, "uTime");
+      if (uTimeLoc) gl.uniform1f(uTimeLoc, this.time || 0);
       const facing = Math.cos(lerp(g.yaw, g.twist, g.inspect));
       gl.uniform1f(gl.getUniformLocation(prog, "uBack"), facing < 0 ? 1 : 0);
       const rgb = hexToRgb(g.item.back || "#222222");
@@ -720,7 +796,56 @@
 
       if (this.inspectIndex >= 0) {
         const g = this.garments[this.inspectIndex];
+        const saved = g.points.map((p) => ({ x: p.x, y: p.y }));
+        const sway = Math.sin((this.time || 0) * 1.15) * 0.032 + (this.hoverTiltX || 0) * 0.14;
+        const cx = g.points[Math.floor(COLS / 2)].x;
+        // Apply subtle 3D parallax & cloth breathing to inspected garment
+        g.points.forEach((p, idx) => {
+          const r = Math.floor(idx / COLS);
+          const c = idx % COLS;
+          const u = c / (COLS - 1);
+          const v = r / (ROWS - 1);
+          const dx = p.x - cx;
+          const drape = Math.sin((this.time || 0) * 1.3 + u * 4.2 + v * 2.0) * 1.6 * v;
+          p.x = cx + dx * Math.cos(sway) + drape;
+          p.y = p.y + dx * Math.sin(sway) * 0.10 + (this.hoverTiltY || 0) * 4.0 * v;
+        });
+        const sx = 12 - (this.hoverTiltX || 0) * 6;
+        const sy = 18 - (this.hoverTiltY || 0) * 4;
+        const drawSoftShadow = (ox, oy, alpha) => {
+          const glf = this.glFront;
+          const shProg = this.shadowProgFront;
+          glf.useProgram(shProg);
+          glf.bindVertexArray(this.buffersFront.vao);
+          const pos = [];
+          g.points.forEach((p) => pos.push(p.x + ox, p.y + oy));
+          glf.bindBuffer(glf.ARRAY_BUFFER, this.buffersFront.pos);
+          glf.bufferData(glf.ARRAY_BUFFER, new Float32Array(pos), glf.DYNAMIC_DRAW);
+          const aPos = glf.getAttribLocation(shProg, "aPos");
+          const aUv = glf.getAttribLocation(shProg, "aUv");
+          glf.enableVertexAttribArray(aPos);
+          glf.vertexAttribPointer(aPos, 2, glf.FLOAT, false, 0, 0);
+          glf.bindBuffer(glf.ARRAY_BUFFER, this.buffersFront.uv);
+          glf.enableVertexAttribArray(aUv);
+          glf.vertexAttribPointer(aUv, 2, glf.FLOAT, false, 0, 0);
+          glf.bindBuffer(glf.ELEMENT_ARRAY_BUFFER, this.buffersFront.idx);
+          glf.uniform2f(glf.getUniformLocation(shProg, "uView"), this.viewW, this.viewH);
+          glf.uniform1f(glf.getUniformLocation(shProg, "uAlpha"), alpha);
+          glf.activeTexture(glf.TEXTURE0);
+          glf.bindTexture(glf.TEXTURE_2D, this.texturesFront[g.index]);
+          glf.uniform1i(glf.getUniformLocation(shProg, "uTex"), 0);
+          glf.enable(glf.BLEND);
+          glf.blendFunc(glf.SRC_ALPHA, glf.ONE_MINUS_SRC_ALPHA);
+          glf.drawElements(glf.TRIANGLES, this.buffersFront.count, glf.UNSIGNED_SHORT, 0);
+        };
+        drawSoftShadow(sx * 1.4, sy * 1.4, 0.14);
+        drawSoftShadow(sx, sy, 0.22);
+        drawSoftShadow(sx * 0.5, sy * 0.5, 0.16);
         this.drawMesh(this.glFront, this.progFront, this.buffersFront, this.texturesFront, g, 1);
+        g.points.forEach((p, i) => {
+          p.x = saved[i].x;
+          p.y = saved[i].y;
+        });
       }
     }
 
